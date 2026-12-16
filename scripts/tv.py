@@ -261,6 +261,119 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
     bob = int(8 * np.sin(t * 1.6))
     im.paste(out, (W // 2 - RC // 2 + int(turn * 6), DESK_Y + 40 - RC + bob), out)
 
+
+# ---------------- illustrated human anchor v2 ----------------
+AC, AS = 600, 2
+SKIN_T, SKIN_B = (230, 178, 146), (200, 142, 110)
+HAIR_T, HAIR_B = (58, 38, 32), (22, 14, 12)
+
+def _gfill(size, top, bot):
+    g = np.linspace(0, 1, size[1])[:, None, None]
+    arr = (np.array(top) * (1 - g) + np.array(bot) * g).repeat(size[0], 1)
+    return Image.fromarray(arr.astype(np.uint8)).convert("RGBA")
+
+def _paint(lay, mask_fn, top, bot):
+    m = Image.new("L", lay.size, 0); mask_fn(ImageDraw.Draw(m)); lay.paste(_gfill(lay.size, top, bot), (0, 0), m)
+
+def _S(*v): return [int(x * AS) for x in v]
+
+def make_anchor_layers():
+    size = (AC * AS, AC * AS)
+    back = Image.new("RGBA", size, (0, 0, 0, 0))
+    # soft backlight
+    bl = Image.new("L", size, 0); ImageDraw.Draw(bl).ellipse(_S(130, 60, 470, 420), fill=120)
+    back.paste(Image.new("RGBA", size, (90, 140, 255, 255)), (0, 0), bl.filter(ImageFilter.GaussianBlur(40 * AS)))
+    # hair behind the head (long bob)
+    _paint(back, lambda d: d.rounded_rectangle(_S(178, 92, 422, 392), radius=120 * AS, fill=255), HAIR_T, HAIR_B)
+    # body: blazer, shirt, lapels
+    body = Image.new("RGBA", size, (0, 0, 0, 0))
+    _paint(body, lambda d: d.rounded_rectangle(_S(98, 372, 502, 700), radius=130 * AS, fill=255), (40, 62, 132), (16, 26, 66))
+    _paint(body, lambda d: d.polygon([tuple(_S(250, 372)), tuple(_S(350, 372)), tuple(_S(300, 470))], fill=255), (250, 250, 252), (214, 218, 230))
+    for pts in ([(236, 372), (300, 480), (272, 560), (200, 400)], [(364, 372), (300, 480), (328, 560), (400, 400)]):
+        _paint(body, lambda d, pts=pts: d.polygon([tuple(_S(*q)) for q in pts], fill=255), (30, 48, 108), (12, 20, 54))
+    bd = ImageDraw.Draw(body)
+    bd.arc(_S(268, 372, 332, 430), 20, 160, fill=(232, 190, 90, 255), width=3 * AS)        # necklace
+    bd.ellipse(_S(294, 424, 306, 436), fill=(240, 200, 100, 255))
+    bd.polygon([tuple(_S(410, 470)), tuple(_S(440, 470)), tuple(_S(432, 492)), tuple(_S(418, 492))], fill=SAFFRON + (255,))  # pocket square
+    # neck with chin shadow
+    neck = Image.new("RGBA", size, (0, 0, 0, 0))
+    _paint(neck, lambda d: d.rounded_rectangle(_S(266, 290, 334, 392), radius=26 * AS, fill=255), (196, 138, 106), (214, 160, 128))
+    sh = Image.new("L", size, 0); ImageDraw.Draw(sh).ellipse(_S(262, 300, 338, 352), fill=110)
+    neck.paste(Image.new("RGBA", size, (150, 96, 70, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(8 * AS)))
+    # head base: ears, face, hair front
+    head = Image.new("RGBA", size, (0, 0, 0, 0))
+    for ex in (206, 394):
+        _paint(head, lambda d, ex=ex: d.ellipse(_S(ex - 16, 210, ex + 16, 262), fill=255), SKIN_T, SKIN_B)
+    def face(d):
+        d.ellipse(_S(210, 118, 390, 318), fill=255); d.ellipse(_S(232, 200, 368, 342), fill=255)
+    _paint(head, face, SKIN_T, SKIN_B)
+    shade = Image.new("L", size, 0); ImageDraw.Draw(shade).ellipse(_S(330, 140, 420, 330), fill=60)
+    head.paste(Image.new("RGBA", size, (170, 110, 80, 255)), (0, 0), shade.filter(ImageFilter.GaussianBlur(18 * AS)))
+    hd = ImageDraw.Draw(head)
+    for ex in (196, 404):  # earrings
+        hd.ellipse(_S(ex - 6, 258, ex + 6, 270), fill=(242, 200, 100, 255))
+    # hair front: side-swept fringe + crown
+    def fringe(d):
+        d.chord(_S(196, 84, 404, 240), 180, 360, fill=255)
+        d.polygon([tuple(_S(*q)) for q in [(196, 162), (300, 112), (392, 150), (360, 132), (250, 186), (214, 232)]], fill=255)
+        d.polygon([tuple(_S(*q)) for q in [(392, 150), (410, 190), (414, 300), (396, 280), (390, 200)]], fill=255)
+        d.polygon([tuple(_S(*q)) for q in [(204, 168), (190, 300), (206, 286), (214, 214)]], fill=255)
+    _paint(head, fringe, HAIR_T, HAIR_B)
+    hl = Image.new("L", size, 0); ImageDraw.Draw(hl).arc(_S(232, 96, 372, 190), 205, 300, fill=150, width=6 * AS)
+    head.paste(Image.new("RGBA", size, (140, 100, 88, 255)), (0, 0), hl.filter(ImageFilter.GaussianBlur(3 * AS)))
+    return back, body, neck, head
+
+A_BACK, A_BODY, A_NECK, A_HEAD = make_anchor_layers()
+
+def draw_anchor(im, t, mouth, talk, blink, turn):
+    head = A_HEAD.copy(); d = ImageDraw.Draw(head, "RGBA")
+    S = _S
+    look = turn * 3
+    # blush (blended on its own layer)
+    bl = Image.new("RGBA", head.size, (0, 0, 0, 0)); bd_ = ImageDraw.Draw(bl)
+    for cx in (250, 350):
+        bd_.ellipse(S(cx - 22, 262, cx + 22, 280), fill=(235, 110, 110, 70))
+    head.alpha_composite(bl.filter(ImageFilter.GaussianBlur(6 * AS)))
+    d = ImageDraw.Draw(head, "RGBA")
+    # eyes
+    for ex in (258, 342):
+        if blink:
+            d.arc(S(ex - 20, 222, ex + 20, 242), 200, 340, fill=(40, 24, 20, 255), width=4 * AS)
+        else:
+            d.ellipse(S(ex - 20, 222, ex + 20, 246), fill=(252, 250, 248, 255))
+            ix = ex + look
+            d.ellipse(S(ix - 10, 223, ix + 10, 245), fill=(92, 56, 36, 255))
+            d.ellipse(S(ix - 5, 229, ix + 5, 239), fill=(20, 12, 10, 255))
+            d.ellipse(S(ix + 1, 226, ix + 6, 231), fill=(255, 255, 255, 255))
+            d.arc(S(ex - 22, 218, ex + 22, 250), 195, 345, fill=(30, 18, 16, 255), width=4 * AS)   # upper lid + lashes
+            side = 1 if ex > 300 else -1
+            d.line(S(ex + side * 20, 228, ex + side * 27, 222), fill=(30, 18, 16, 255), width=3 * AS)
+    lift = 3 if mouth > 0.4 else 0
+    for ex, sgn in ((258, -1), (342, 1)):
+        d.arc(S(ex - 26, 196 - lift, ex + 26, 222 - lift), 200, 330, fill=(44, 28, 24, 255), width=6 * AS)
+    # nose
+    d.line(S(302, 238, 306, 268), fill=(186, 126, 96, 160), width=3 * AS)
+    d.arc(S(288, 260, 314, 278), 20, 160, fill=(170, 110, 84, 200), width=3 * AS)
+    # mouth
+    my = 300; mo = 2 + 20 * min(1.0, mouth)
+    if mouth > 0.1:
+        d.ellipse(S(278, my - 6, 322, my + mo), fill=(110, 36, 44, 255))
+        d.chord(S(282, my - 6, 318, my + 8), 180, 360, fill=(250, 250, 250, 255))       # teeth
+        d.arc(S(276, my - 10, 324, my + 4), 200, 340, fill=(196, 84, 96, 255), width=4 * AS)  # upper lip
+        d.arc(S(278, my - 6, 322, my + mo + 6), 20, 160, fill=(206, 94, 106, 255), width=5 * AS)  # lower lip
+    else:
+        d.arc(S(276, my - 14, 324, my + 8), 25, 155, fill=(196, 84, 96, 255), width=5 * AS)   # smile
+    # assemble with head tilt
+    ang = 2.2 * np.sin(t * 0.8) + turn * 1.5
+    head_r = head.rotate(ang, resample=Image.BICUBIC, center=(300 * AS, 330 * AS))
+    back_r = A_BACK.rotate(ang * 0.6, resample=Image.BICUBIC, center=(300 * AS, 330 * AS))
+    out = Image.new("RGBA", head.size, (0, 0, 0, 0))
+    for layer in (back_r, A_BODY, A_NECK, head_r):
+        out = Image.alpha_composite(out, layer)
+    out = out.resize((AC, AC), Image.LANCZOS)
+    bob = int(3 * np.sin(t * 1.3))
+    im.paste(out, (W // 2 - AC // 2, DESK_Y + 40 - AC + bob), out)
+
 # ---------------- overlays ----------------
 f_bug = font("InterDisplay-Black.otf", 34); f_small = font("Inter-Bold.otf", 28)
 f_lt_tag = font("Inter-Bold.otf", 30); f_lt = font("InterDisplay-ExtraBold.otf", 46)
