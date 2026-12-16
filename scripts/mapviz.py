@@ -74,7 +74,7 @@ def _ease(x):
 
 
 class MapScene:
-    def __init__(self, spec, color, size=(960, 470)):
+    def __init__(self, spec, color, size=(960, 470), label_font=None):
         self.PW, self.PH = size
         self.color = tuple(color)
         lon, lat, cid, names = _data()
@@ -107,7 +107,8 @@ class MapScene:
             kz = min(kz, self.PW * 0.62 / max(dl, 1), self.PH * 0.55 / max(dt, 1))
         self.k_end = max(2.9, kz)
         self.pyr = _master(self.hids, self.color)
-        self.font = ImageFont.truetype(FONT, 26)
+        self.font = (ImageFont.truetype(label_font, 28, layout_engine=ImageFont.Layout.RAQM) if label_font
+                     else ImageFont.truetype(FONT, 26))
 
     def camera(self, t):
         e = _ease((t - 0.05) / 1.5)

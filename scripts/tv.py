@@ -24,6 +24,14 @@ cfg = json.load(open(os.path.abspath(sys.argv[2])))
 OUT = os.path.abspath(cfg["output"])
 HANDLE = cfg.get("handle", "@thedailybrief.ayush")
 STORIES = cfg["stories"]
+HI = cfg.get("lang") == "hi"
+GENDER = cfg.get("anchor", "female")
+HFONT = os.path.join(HERE, "fonts", "Hind-700.ttf")
+def tfont(n, s):  # text font: Hindi-capable when lang=hi
+    return ImageFont.truetype(HFONT, s, layout_engine=ImageFont.Layout.RAQM) if HI else font(n, s)
+UI = dict(breaking="ब्रेकिंग · " if HI else "BREAKING · ", news="ख़बरें" if HI else "NEWS",
+          bye="कल फिर मिलेंगे" if HI else "SEE YOU TOMORROW", follow="फ़ॉलो करें" if HI else "Follow",
+          more="और ख़बरें" if HI else "more", live="LIVE")
 N = len(STORIES)
 work = sys.argv[1]; os.makedirs(work, exist_ok=True); os.chdir(work)
 STILLS = len(sys.argv) > 3 and sys.argv[3] == "stills"
@@ -34,13 +42,14 @@ KD = os.environ.get("KOKORO_DIR", "/home/claude/tts")
 K = Kokoro(f"{KD}/kokoro.onnx", f"{KD}/voices.bin")
 SR = 24000
 def tts(text):
-    a, sr = K.create(text, voice="af_heart", speed=1.2, lang="en-us")
+    a, sr = K.create(text, voice=("hm_omega" if HI else ("am_michael" if GENDER == "male" else "af_heart")),
+                     speed=(1.22 if HI else 1.2), lang=("hi" if HI else "en-us"))
     a = np.asarray(a, np.float32); nz = np.where(np.abs(a) > 0.01)[0]
     return a[max(nz[0] - 150, 0): nz[-1] + 600]
 def gap(s): return np.zeros(int(s * SR), np.float32)
 
 scenes = []  # dicts: name, audio, timing info
-a = tts(f"Good evening. This is The Daily Brief for {cfg['date_spoken']}. Here are today's top stories.")
+a = tts(cfg.get("intro_spoken") or f"Good evening. This is The Daily Brief for {cfg['date_spoken']}. Here are today's top stories.")
 scenes.append(dict(name="intro", audio=np.concatenate([gap(1.3), a, gap(0.4)])))
 for i, st in enumerate(STORIES):
     h = tts(st["spoken"]); d = tts(st.get("detail_spoken") or st.get("detail", "")) if st.get("detail") else np.zeros(0, np.float32)
@@ -52,7 +61,7 @@ for i, st in enumerate(STORIES):
     au = np.concatenate(parts)
     scenes.append(dict(name=f"s{i:02d}", idx=i, audio=au, head_start=lead, head=head,
                        det_start=det_start, det=len(d) / SR, reveal=det_start + len(d) / SR * 0.35))
-a = tts("That's the brief for today. Send this to someone who missed the news, and follow for tomorrow's update. Good night.")
+a = tts(cfg.get("outro_spoken") or "That's the brief for today. Send this to someone who missed the news, and follow for tomorrow's update. Good night.")
 scenes.append(dict(name="outro", audio=np.concatenate([gap(0.3), a, gap(1.6)])))
 for sc in scenes:
     sc["dur"] = round(len(sc["audio"]) / SR * FPS) / FPS
@@ -284,20 +293,28 @@ def make_anchor_layers():
     bl = Image.new("L", size, 0); ImageDraw.Draw(bl).ellipse(_S(130, 60, 470, 420), fill=120)
     back.paste(Image.new("RGBA", size, (90, 140, 255, 255)), (0, 0), bl.filter(ImageFilter.GaussianBlur(40 * AS)))
     # hair behind the head (long bob)
-    _paint(back, lambda d: d.rounded_rectangle(_S(178, 92, 422, 392), radius=120 * AS, fill=255), HAIR_T, HAIR_B)
+    if GENDER != "male":
+        _paint(back, lambda d: d.rounded_rectangle(_S(178, 92, 422, 392), radius=120 * AS, fill=255), HAIR_T, HAIR_B)
     # body: blazer, shirt, lapels
     body = Image.new("RGBA", size, (0, 0, 0, 0))
-    _paint(body, lambda d: d.rounded_rectangle(_S(98, 372, 502, 700), radius=130 * AS, fill=255), (40, 62, 132), (16, 26, 66))
+    suit = ((58, 64, 82), (24, 28, 40)) if GENDER == "male" else ((40, 62, 132), (16, 26, 66))
+    _paint(body, lambda d: d.rounded_rectangle(_S(88, 366, 512, 700), radius=130 * AS, fill=255), *suit)
     _paint(body, lambda d: d.polygon([tuple(_S(250, 372)), tuple(_S(350, 372)), tuple(_S(300, 470))], fill=255), (250, 250, 252), (214, 218, 230))
+    lap = ((40, 46, 62), (16, 18, 28)) if GENDER == "male" else ((30, 48, 108), (12, 20, 54))
     for pts in ([(236, 372), (300, 480), (272, 560), (200, 400)], [(364, 372), (300, 480), (328, 560), (400, 400)]):
-        _paint(body, lambda d, pts=pts: d.polygon([tuple(_S(*q)) for q in pts], fill=255), (30, 48, 108), (12, 20, 54))
+        _paint(body, lambda d, pts=pts: d.polygon([tuple(_S(*q)) for q in pts], fill=255), *lap)
     bd = ImageDraw.Draw(body)
-    bd.arc(_S(268, 372, 332, 430), 20, 160, fill=(232, 190, 90, 255), width=3 * AS)        # necklace
-    bd.ellipse(_S(294, 424, 306, 436), fill=(240, 200, 100, 255))
+    if GENDER == "male":   # tie
+        _paint(body, lambda d: d.polygon([tuple(_S(*q)) for q in [(288, 384), (312, 384), (306, 400), (318, 520), (300, 545), (282, 520), (294, 400)]], fill=255), (190, 40, 50), (120, 20, 30))
+        bd.line(_S(286, 380, 314, 380), fill=(240, 240, 245, 255), width=6 * AS)
+    else:
+        bd.arc(_S(268, 372, 332, 430), 20, 160, fill=(232, 190, 90, 255), width=3 * AS)        # necklace
+        bd.ellipse(_S(294, 424, 306, 436), fill=(240, 200, 100, 255))
     bd.polygon([tuple(_S(410, 470)), tuple(_S(440, 470)), tuple(_S(432, 492)), tuple(_S(418, 492))], fill=SAFFRON + (255,))  # pocket square
     # neck with chin shadow
     neck = Image.new("RGBA", size, (0, 0, 0, 0))
-    _paint(neck, lambda d: d.rounded_rectangle(_S(266, 290, 334, 392), radius=26 * AS, fill=255), (196, 138, 106), (214, 160, 128))
+    nw = 40 if GENDER == "male" else 34
+    _paint(neck, lambda d: d.rounded_rectangle(_S(300 - nw, 290, 300 + nw, 392), radius=26 * AS, fill=255), (196, 138, 106), (214, 160, 128))
     sh = Image.new("L", size, 0); ImageDraw.Draw(sh).ellipse(_S(262, 300, 338, 352), fill=110)
     neck.paste(Image.new("RGBA", size, (150, 96, 70, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(8 * AS)))
     # head base: ears, face, hair front
@@ -305,15 +322,27 @@ def make_anchor_layers():
     for ex in (206, 394):
         _paint(head, lambda d, ex=ex: d.ellipse(_S(ex - 16, 210, ex + 16, 262), fill=255), SKIN_T, SKIN_B)
     def face(d):
-        d.ellipse(_S(210, 118, 390, 318), fill=255); d.ellipse(_S(232, 200, 368, 342), fill=255)
+        if GENDER == "male":
+            d.ellipse(_S(206, 116, 394, 318), fill=255); d.rounded_rectangle(_S(226, 200, 374, 346), radius=62 * AS, fill=255)
+        else:
+            d.ellipse(_S(210, 118, 390, 318), fill=255); d.ellipse(_S(232, 200, 368, 342), fill=255)
     _paint(head, face, SKIN_T, SKIN_B)
     shade = Image.new("L", size, 0); ImageDraw.Draw(shade).ellipse(_S(330, 140, 420, 330), fill=60)
     head.paste(Image.new("RGBA", size, (170, 110, 80, 255)), (0, 0), shade.filter(ImageFilter.GaussianBlur(18 * AS)))
     hd = ImageDraw.Draw(head)
-    for ex in (196, 404):  # earrings
-        hd.ellipse(_S(ex - 6, 258, ex + 6, 270), fill=(242, 200, 100, 255))
+    if GENDER == "male":   # light stubble on the jaw
+        st_ = Image.new("L", size, 0); ImageDraw.Draw(st_).rounded_rectangle(_S(232, 262, 368, 344), radius=56 * AS, fill=46)
+        head.paste(Image.new("RGBA", size, (90, 62, 50, 255)), (0, 0), st_.filter(ImageFilter.GaussianBlur(6 * AS)))
+    else:
+        for ex in (196, 404):  # earrings
+            hd.ellipse(_S(ex - 6, 258, ex + 6, 270), fill=(242, 200, 100, 255))
     # hair front: side-swept fringe + crown
     def fringe(d):
+        if GENDER == "male":   # short side-parted hair with a quiff
+            d.chord(_S(200, 78, 400, 236), 180, 360, fill=255)
+            d.polygon([tuple(_S(*q)) for q in [(200, 158), (226, 104), (300, 80), (372, 92), (402, 150), (396, 172), (350, 128), (262, 132), (214, 176)]], fill=255)
+            d.rectangle(_S(200, 156, 214, 214), fill=255); d.rectangle(_S(386, 156, 400, 214), fill=255)   # sideburns
+            return
         d.chord(_S(196, 84, 404, 240), 180, 360, fill=255)
         d.polygon([tuple(_S(*q)) for q in [(196, 162), (300, 112), (392, 150), (360, 132), (250, 186), (214, 232)]], fill=255)
         d.polygon([tuple(_S(*q)) for q in [(392, 150), (410, 190), (414, 300), (396, 280), (390, 200)]], fill=255)
@@ -325,6 +354,9 @@ def make_anchor_layers():
 
 A_BACK, A_BODY, A_NECK, A_HEAD = make_anchor_layers()
 
+LIP_U = (176, 98, 92, 255) if GENDER == "male" else (196, 84, 96, 255)
+LIP_L = (186, 108, 100, 255) if GENDER == "male" else (206, 94, 106, 255)
+
 def draw_anchor(im, t, mouth, talk, blink, turn):
     head = A_HEAD.copy(); d = ImageDraw.Draw(head, "RGBA")
     S = _S
@@ -332,7 +364,7 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
     # blush (blended on its own layer)
     bl = Image.new("RGBA", head.size, (0, 0, 0, 0)); bd_ = ImageDraw.Draw(bl)
     for cx in (250, 350):
-        bd_.ellipse(S(cx - 22, 262, cx + 22, 280), fill=(235, 110, 110, 70))
+        bd_.ellipse(S(cx - 22, 262, cx + 22, 280), fill=(235, 110, 110, 30 if GENDER == "male" else 70))
     head.alpha_composite(bl.filter(ImageFilter.GaussianBlur(6 * AS)))
     d = ImageDraw.Draw(head, "RGBA")
     # eyes
@@ -347,10 +379,11 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
             d.ellipse(S(ix + 1, 226, ix + 6, 231), fill=(255, 255, 255, 255))
             d.arc(S(ex - 22, 218, ex + 22, 250), 195, 345, fill=(30, 18, 16, 255), width=4 * AS)   # upper lid + lashes
             side = 1 if ex > 300 else -1
-            d.line(S(ex + side * 20, 228, ex + side * 27, 222), fill=(30, 18, 16, 255), width=3 * AS)
+            if GENDER != "male":
+                d.line(S(ex + side * 20, 228, ex + side * 27, 222), fill=(30, 18, 16, 255), width=3 * AS)
     lift = 3 if mouth > 0.4 else 0
     for ex, sgn in ((258, -1), (342, 1)):
-        d.arc(S(ex - 26, 196 - lift, ex + 26, 222 - lift), 200, 330, fill=(44, 28, 24, 255), width=6 * AS)
+        d.arc(S(ex - 26, 196 - lift, ex + 26, 222 - lift), 200, 330, fill=(44, 28, 24, 255), width=(9 if GENDER == "male" else 6) * AS)
     # nose
     d.line(S(302, 238, 306, 268), fill=(186, 126, 96, 160), width=3 * AS)
     d.arc(S(288, 260, 314, 278), 20, 160, fill=(170, 110, 84, 200), width=3 * AS)
@@ -359,10 +392,10 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
     if mouth > 0.1:
         d.ellipse(S(278, my - 6, 322, my + mo), fill=(110, 36, 44, 255))
         d.chord(S(282, my - 6, 318, my + 8), 180, 360, fill=(250, 250, 250, 255))       # teeth
-        d.arc(S(276, my - 10, 324, my + 4), 200, 340, fill=(196, 84, 96, 255), width=4 * AS)  # upper lip
-        d.arc(S(278, my - 6, 322, my + mo + 6), 20, 160, fill=(206, 94, 106, 255), width=5 * AS)  # lower lip
+        d.arc(S(276, my - 10, 324, my + 4), 200, 340, fill=LIP_U, width=4 * AS)  # upper lip
+        d.arc(S(278, my - 6, 322, my + mo + 6), 20, 160, fill=LIP_L, width=5 * AS)  # lower lip
     else:
-        d.arc(S(276, my - 14, 324, my + 8), 25, 155, fill=(196, 84, 96, 255), width=5 * AS)   # smile
+        d.arc(S(276, my - 14, 324, my + 8), 25, 155, fill=LIP_U, width=5 * AS)   # smile
     # assemble with head tilt
     ang = 2.2 * np.sin(t * 0.8) + turn * 1.5
     head_r = head.rotate(ang, resample=Image.BICUBIC, center=(300 * AS, 330 * AS))
@@ -376,10 +409,10 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
 
 # ---------------- overlays ----------------
 f_bug = font("InterDisplay-Black.otf", 34); f_small = font("Inter-Bold.otf", 28)
-f_lt_tag = font("Inter-Bold.otf", 30); f_lt = font("InterDisplay-ExtraBold.otf", 46)
-f_tick = font("Inter-SemiBold.otf", 32); f_stat = font("InterDisplay-Black.otf", 76); f_lab = font("Inter-SemiBold.otf", 30)
-f_sub = font("Inter-SemiBold.otf", 36)
-TICK = "   •   ".join(st["line"] for st in STORIES) + "   •   Follow " + HANDLE + " for daily news   •   "
+f_lt_tag = tfont("Inter-Bold.otf", 30 if not HI else 32); f_lt = tfont("InterDisplay-ExtraBold.otf", 46 if not HI else 48)
+f_tick = tfont("Inter-SemiBold.otf", 32); f_stat = font("InterDisplay-Black.otf", 76); f_lab = tfont("Inter-SemiBold.otf", 30)
+f_sub = tfont("Inter-SemiBold.otf", 36)
+TICK = "   •   ".join(st["line"] for st in STORIES) + "   •   " + UI["follow"] + " " + HANDLE + "   •   "
 TICK_W = f_tick.getlength(TICK)
 PMASK = Image.fromarray(panel_mask(WALL[2], WALL[3], 26))
 
@@ -398,16 +431,16 @@ def chrome(im, d, gt, color):
     mins = 30 + int(gt // 60)
     d.text((910, 136), f"7:{mins:02d} PM", font=f_small, fill=WHITE)
     # ticker
-    ty = 1600
+    ty = 1625
     d.rectangle([0, ty, W, ty + 64], fill=(240, 242, 248))
     d.rectangle([0, ty, 190, ty + 64], fill=RED)
-    d.text((26, ty + 14), "NEWS", font=f_lt_tag, fill=WHITE)
+    d.text((26, ty + (8 if HI else 12)), UI["news"], font=f_lt_tag, fill=WHITE)
     off = (gt * 150) % TICK_W
     x = 210 - off
     while x < W:
         d.text((x, ty + 13), TICK, font=f_tick, fill=(14, 20, 46))
         x += TICK_W
-    d.rectangle([0, ty, 190, ty + 64], fill=RED); d.text((26, ty + 14), "NEWS", font=f_lt_tag, fill=WHITE)
+    d.rectangle([0, ty, 190, ty + 64], fill=RED); d.text((26, ty + (8 if HI else 12)), UI["news"], font=f_lt_tag, fill=WHITE)
 
 def tv_fx(im, kind, p):
     """TV switch on/off: p 0..1"""
@@ -464,9 +497,9 @@ def render_scene(sc):
     n = int(round(sc["dur"] * FPS)); base = GT[0]
     idx = sc.get("idx"); st = STORIES[idx] if idx is not None else None
     color = (SAFFRON if st["region"] == "india" else TEAL) if st else SAFFRON
-    ms = MapScene(st.get("map") or {"zoom": "world"}, color, (WALL[2], WALL[3])) if st else None
+    ms = MapScene(st.get("map") or {"zoom": "world"}, color, (WALL[2], WALL[3]), label_font=(HFONT if HI else None)) if st else None
     if st:
-        lt_lines, lt_h = layout(st["line"], f_lt, 900, 56)
+        lt_lines, lt_h = layout(st["line"], f_lt, 900, 62 if HI else 56)
         dw, _ = layout(st.get("detail", ""), f_sub, 960, 46)
     def fr(i):
         t = i / FPS; gt = base + t
@@ -479,7 +512,7 @@ def render_scene(sc):
             d.rounded_rectangle([x, y, x + w, y + h], radius=26, outline=color + (200,), width=4)
             tg = st["tag"]; tw = f_lt_tag.getlength(tg) + 40
             d.rounded_rectangle([x + 24, y + 24, x + 24 + tw, y + 80], radius=28, fill=color)
-            d.text((x + 44, y + 35), tg, font=f_lt_tag, fill=NAVY)
+            d.text((x + 44, y + (31 if HI else 35)), tg, font=f_lt_tag, fill=NAVY)
             cnt = f"{idx + 1}/{N}"; d.rounded_rectangle([x + w - 110, y + 24, x + w - 24, y + 80], radius=28, fill=(6, 10, 28, 210))
             d.text((x + w - 92, y + 35), cnt, font=f_lt_tag, fill=WHITE)
             stt = st.get("stat")
@@ -506,10 +539,10 @@ def render_scene(sc):
             pulse = 1 + 0.02 * np.sin(gt * 3)
             txt = "THE DAILY BRIEF"; fbs = font("InterDisplay-Black.otf", int(104 * pulse))
             d.text((x + (w - fbs.getlength(txt)) / 2, y + 180), txt, font=fbs, fill=WHITE)
-            sub = cfg["date_long"] if sc["name"] == "intro" else "SEE YOU TOMORROW"
+            sub = cfg["date_long"] if sc["name"] == "intro" else UI["bye"]
             d.text((x + (w - f_lt.getlength(sub)) / 2, y + 330), sub, font=f_lt, fill=SAFFRON)
             if sc["name"] == "outro":
-                fl = f"Follow {HANDLE}"; fw = f_lt_tag.getlength(fl) + 60
+                fl = f"{UI['follow']} {HANDLE}"; fw = f_lt_tag.getlength(fl) + 60
                 d.rounded_rectangle([x + (w - fw) / 2, y + 420, x + (w + fw) / 2, y + 486], radius=33, fill=WHITE)
                 d.text((x + (w - fw) / 2 + 30, y + 434), fl, font=f_lt_tag, fill=NAVY)
         # ---- anchor + desk ----
@@ -521,10 +554,10 @@ def render_scene(sc):
         # ---- lower third ----
         if st:
             e = ease((t - 0.2) / 0.4)
-            ly = 1430; lh = max(lt_h, 56) + 52
+            ly = 1400; lh = max(lt_h, 56) + 52
             lx = int(-W * (1 - e))
             d.rectangle([lx, ly, lx + W, ly + 46], fill=color)
-            d.text((lx + 40, ly + 7), ("BREAKING · " if idx == 0 else "") + st["tag"], font=f_lt_tag, fill=NAVY)
+            d.text((lx + 40, ly + (3 if HI else 7)), (UI["breaking"] if idx == 0 else "") + st["tag"], font=f_lt_tag, fill=NAVY)
             d.rectangle([lx, ly + 46, lx + W, ly + 46 + lh - 40], fill=(8, 12, 32, 235))
             for ww, wx, wy in lt_lines:
                 d.text((lx + 40 + wx, ly + 56 + wy), ww, font=f_lt, fill=WHITE)
