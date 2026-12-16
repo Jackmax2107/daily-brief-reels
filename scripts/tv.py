@@ -170,6 +170,97 @@ def draw_anchor(im, t, mouth, talk, blink, turn):
     lay = lay.resize((cw, ch), Image.LANCZOS)
     im.paste(lay, (W // 2 - cw // 2, DESK_Y + 30 - ch), lay)
 
+
+# ---------------- robot anchor ("Brief-Bot") ----------------
+RC, RS = 600, 2          # canvas size, supersample
+CYAN = (60, 230, 255)
+
+def _grad_fill(size, top, bot):
+    g = np.linspace(0, 1, size[1])[:, None, None]
+    arr = (np.array(top) * (1 - g) + np.array(bot) * g).repeat(size[0], 1)
+    return Image.fromarray(arr.astype(np.uint8)).convert("RGBA")
+
+def _shape(lay, box, radius, top, bot, outline=None, ow=0):
+    x0, y0, x1, y1 = [int(v * RS) for v in box]
+    m = Image.new("L", lay.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([x0, y0, x1, y1], radius=int(radius * RS), fill=255)
+    g = _grad_fill(lay.size, top, bot)
+    lay.paste(g, (0, 0), m)
+    if outline:
+        ImageDraw.Draw(lay).rounded_rectangle([x0, y0, x1, y1], radius=int(radius * RS), outline=outline, width=ow * RS)
+
+def make_robot_static():
+    lay = Image.new("RGBA", (RC * RS, RC * RS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    # body / shoulders (glossy white shell with navy chest panel)
+    _shape(lay, (95, 395, 505, 640), 90, (246, 248, 255), (170, 182, 210))
+    _shape(lay, (205, 410, 395, 640), 40, (30, 50, 110), (14, 24, 60))
+    d.polygon([(300 * RS, 425 * RS), (282 * RS, 455 * RS), (300 * RS, 560 * RS), (318 * RS, 455 * RS)], fill=SAFFRON + (255,))  # tie
+    # neck
+    _shape(lay, (262, 350, 338, 410), 14, (120, 130, 160), (80, 90, 120))
+    # ears
+    for cx in (122, 478):
+        _shape(lay, (cx - 30, 200, cx + 30, 300), 30, (235, 240, 252), (160, 170, 200))
+    # head shell
+    _shape(lay, (140, 100, 460, 370), 110, (255, 255, 255), (178, 190, 218))
+    # highlight on the shell
+    hl = Image.new("L", lay.size, 0)
+    ImageDraw.Draw(hl).ellipse([180 * RS, 112 * RS, 330 * RS, 160 * RS], fill=90)
+    lay.paste(Image.new("RGBA", lay.size, (255, 255, 255, 255)), (0, 0), hl.filter(ImageFilter.GaussianBlur(10 * RS)))
+    # visor (face screen)
+    _shape(lay, (172, 150, 428, 340), 80, (14, 22, 52), (4, 8, 22), outline=(70, 90, 140, 255), ow=3)
+    # antenna stem
+    d.rounded_rectangle([294 * RS, 52 * RS, 306 * RS, 104 * RS], radius=6 * RS, fill=(150, 160, 190, 255))
+    return lay
+
+ROBOT = make_robot_static()
+
+def draw_anchor(im, t, mouth, talk, blink, turn):
+    lay = ROBOT.copy(); d = ImageDraw.Draw(lay)
+    def S(v): return int(v * RS)
+    glow = Image.new("RGBA", lay.size, (0, 0, 0, 0)); g = ImageDraw.Draw(glow)
+    # antenna orb (pulses)
+    pr = 16 + 3 * np.sin(t * 4)
+    for dd in (g, d):
+        dd.ellipse([S(300 - pr), S(44 - pr), S(300 + pr), S(44 + pr)], fill=SAFFRON + (255,))
+    # ear rings (rotating light)
+    for cx in (122, 478):
+        a0 = (t * 160) % 360
+        d.arc([S(cx - 22), S(228), S(cx + 22), S(272)], a0, a0 + 220, fill=CYAN + (255,), width=S(5))
+    # eyes: blink, smile when not talking, look direction
+    ox = turn * 10
+    happy = (t % 6) > 4.6 and mouth < 0.15
+    for ex in (245, 355):
+        x = ex + ox
+        if blink:
+            for dd in (g, d):
+                dd.rounded_rectangle([S(x - 30), S(214), S(x + 30), S(222)], radius=S(4), fill=CYAN + (255,))
+        elif happy:
+            for dd in (g, d):
+                dd.arc([S(x - 28), S(200), S(x + 28), S(250)], 200, 340, fill=CYAN + (255,), width=S(9))
+        else:
+            for dd in (g, d):
+                dd.rounded_rectangle([S(x - 22), S(188), S(x + 22), S(248)], radius=S(20), fill=CYAN + (255,))
+            d.ellipse([S(x - 8 + ox * 0.3), S(198), S(x + 6 + ox * 0.3), S(212)], fill=(230, 255, 255, 255))
+    # cheeks
+    for ex in (215, 385):
+        d.ellipse([S(ex - 18), S(262), S(ex + 18), S(276)], fill=(255, 120, 150, 90))
+    # mouth: equaliser bars driven by the voice
+    nb = 9; bw = 12; gapw = 6; total = nb * bw + (nb - 1) * gapw; x0 = 300 - total / 2
+    for k in range(nb):
+        shape_k = 0.45 + 0.55 * np.sin(np.pi * (k + 0.5) / nb)
+        jitter = 0.65 + 0.35 * np.sin(t * 23 + k * 1.7) * np.sin(t * 11 + k)
+        hgt = 6 + 58 * mouth * shape_k * jitter if mouth > 0.08 else 6
+        xx = x0 + k * (bw + gapw)
+        for dd in (g, d):
+            dd.rounded_rectangle([S(xx), S(300 - hgt / 2), S(xx + bw), S(300 + hgt / 2)], radius=S(5), fill=CYAN + (255,))
+    # bloom
+    gs = glow.resize((RC // 2, RC // 2)).filter(ImageFilter.GaussianBlur(10)).resize(lay.size)
+    out = Image.alpha_composite(gs, lay)
+    out = out.resize((RC, RC), Image.LANCZOS)
+    bob = int(8 * np.sin(t * 1.6))
+    im.paste(out, (W // 2 - RC // 2 + int(turn * 6), DESK_Y + 40 - RC + bob), out)
+
 # ---------------- overlays ----------------
 f_bug = font("InterDisplay-Black.otf", 34); f_small = font("Inter-Bold.otf", 28)
 f_lt_tag = font("Inter-Bold.otf", 30); f_lt = font("InterDisplay-ExtraBold.otf", 46)
@@ -286,13 +377,14 @@ def render_scene(sc):
                     if m:
                         num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
                         val = f"{m.group(1)}{num * min(1, (t - sc['reveal']) / 0.8):.{dec}f}{m.group(3)}"
-                    bw = f_stat.getlength(val) + 60 + min(420, f_lab.getlength(stt["label"]) + 20)
+                    bw = f_stat.getlength(val) + 70 + min(420, f_lab.getlength(stt["label"]) + 20)
                     bx, by = x + 24, y + h - 24 - 130 + int(30 * (1 - es))
                     d.rounded_rectangle([bx, by, bx + bw, by + 130], radius=22, fill=(6, 10, 28, int(225 * es)), outline=color + (int(255 * es),), width=3)
                     d.text((bx + 26, by + 18), val, font=f_stat, fill=color + (int(255 * es),))
                     lx = bx + 26 + f_stat.getlength(val) + 22
-                    for ww, wx, wy in layout(stt["label"], f_lab, 400, 36)[0][:6]:
-                        d.text((lx + wx, by + 30 + wy), ww, font=f_lab, fill=(230, 235, 245, int(255 * es)))
+                    lw_, lh_ = layout(stt["label"], f_lab, 400, 34)
+                    for ww, wx, wy in lw_:
+                        d.text((lx + wx, by + (130 - lh_) // 2 + wy), ww, font=f_lab, fill=(230, 235, 245, int(255 * es)))
         else:  # intro / outro wall: big logo
             d.rounded_rectangle([x, y, x + w, y + h], radius=26, fill=(10, 18, 52), outline=(80, 140, 255, 160), width=4)
             fb = font("InterDisplay-Black.otf", 104)
