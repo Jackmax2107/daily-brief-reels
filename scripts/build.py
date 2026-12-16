@@ -28,6 +28,8 @@ HOOK_SPOKEN = f"Plus {_NUM.get(len(STORIES) - 1, len(STORIES) - 1)} more stories
 OUTRO_SPOKEN = "Send this to someone who missed the news. Follow for tomorrow's brief."
 N = len(STORIES)
 LEAD, TAIL = 0.12, 0.45
+INTRO = 1.0   # seconds of big animated topic intro at the start of each story
+def _lead(name): return 0.35 if name in ("si", "se") else (LEAD + INTRO if name[1:].isdigit() and name != "s99" else LEAD)
 
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); os.chdir(out)
 KDIR = os.environ.get("KOKORO_DIR", "/home/claude/tts")
@@ -36,7 +38,7 @@ KDIR = os.environ.get("KOKORO_DIR", "/home/claude/tts")
 from kokoro_onnx import Kokoro
 K = Kokoro(f"{KDIR}/kokoro.onnx", f"{KDIR}/voices.bin")
 def tts(text):
-    a, sr = K.create(text, voice="af_heart", speed=1.22, lang="en-us")
+    a, sr = K.create(text, voice="af_heart", speed=1.27, lang="en-us")
     a = np.asarray(a, np.float32); nz = np.where(np.abs(a) > 0.01)[0]
     return a[max(nz[0] - 150, 0): nz[-1] + 600], sr
 
@@ -66,19 +68,19 @@ def whoosh(sr, dur=0.7, up=True):
 
 durs = {}
 for name, a, sr, sp in scenes:
-    d = round(((0.35 if name in ("si", "se") else LEAD) + len(a) / sr + TAIL) * FPS) / FPS
+    d = round((_lead(name) + len(a) / sr + TAIL) * FPS) / FPS
     if name == "s99": d += 0.4
     if name == "si": d = max(d, 2.2)
     if name == "se": d = max(d, 2.4)
     durs[name] = (d, sp)
-    lead = 0.35 if name in ("si", "se") else LEAD
+    lead = _lead(name)
     buf = np.zeros(int(round(d * sr)), np.float32); s0 = int(lead * sr); buf[s0:s0 + len(a)] = a
     if name in ("si", "se"):
         w = whoosh(sr, 0.7); buf[:len(w)] += w
     elif name.startswith("s0") or name.startswith("s1"):
         w = whoosh(sr, 0.45); buf[:len(w)] += w * 0.8
         if STATS[int(name[1:])]:
-            r0 = int((LEAD + sp[4]) * sr); tt = np.arange(int(0.18 * sr)) / sr
+            r0 = int((LEAD + INTRO + sp[4]) * sr); tt = np.arange(int(0.18 * sr)) / sr
             pop = (np.sin(2 * np.pi * (880 + 900 * tt) * tt) * np.exp(-tt * 28) * 0.22).astype(np.float32)
             buf[r0:r0 + len(pop)] += pop[:max(0, len(buf) - r0)]
     sf.write(f"{name}.wav", buf, sr)
@@ -179,12 +181,31 @@ def story(idx, name, stills=False):
         gx = int(t * 45) % (ghost.width - W); im.alpha_composite(ghost.crop((gx, 0, gx + W, ghost.height)), (0, 1130))
         im = im.convert("RGB"); d_ = ImageDraw.Draw(im, "RGBA")
         chrome(im, idx, color, min(1, i / (n - 1)))
-        sx = int(W * 0.45 * (1 - ease(i / 10)))   # content slides in from the right
+        NI = int(INTRO * FPS); ic_ = i - NI          # content frames start after the intro
+        sx = int(W * 0.45 * (1 - ease(ic_ / 10))) if ic_ >= 0 else W * 3   # content slides in from the right
         # animated topic icon: zooms in, then keeps moving
-        ez = ease(i / 14); isz = int(140 * (2.0 - ez)) if ez < 1 else 140
-        ic = draw_icon(icon_kind, isz, t, color)
-        icx = W - 60 - 70 + sx; icy = 322 + 70 + int(5 * np.sin(t * 2))
-        im.paste(ic, (icx - isz // 2, icy - isz // 2), ic)
+        BIG, SMALL = 520, 150
+        cx0, cy0 = W // 2, 900
+        cx1, cy1 = W - 60 - SMALL // 2, 322 + SMALL // 2
+        fly = ease((i - (NI - 6)) / 12)
+        if fly < 1:
+            pop = ease(i / 9); bounce = 1 + 0.12 * np.sin(min(1, i / 12) * np.pi)
+            isz = int((BIG * pop * bounce) * (1 - fly) + SMALL * fly)
+            icx = int(cx0 + (cx1 - cx0) * fly); icy = int(cy0 + (cy1 - cy0) * fly)
+            if fly < 0.6:  # pulsing rings + topic label
+                ra = 1 - fly / 0.6
+                for k in range(3):
+                    ph = (t * 1.4 + k / 3) % 1.0
+                    rr = int(BIG / 2 + 40 + 260 * ph)
+                    d_.ellipse([cx0 - rr, cy0 - rr, cx0 + rr, cy0 + rr], outline=color + (int(180 * (1 - ph) * ra * pop),), width=6)
+                lab = tag
+                fl = font("InterDisplay-Black.otf", 64)
+                d_.text((cx0 - fl.getlength(lab) / 2, cy0 + BIG // 2 + 60), lab, font=fl, fill=WHITE + (int(255 * ra * pop),))
+        else:
+            isz = SMALL; icx = cx1; icy = cy1 + int(5 * np.sin(t * 2))
+        if isz > 4:
+            ic = draw_icon(icon_kind, isz, t, color)
+            im.paste(ic, (icx - isz // 2, icy - isz // 2), ic)
         if idx == 0:  # hook: BREAKING flash
             e = ease(i / 6)
             blink = 0.75 + 0.25 * np.sin(t * 8)
@@ -192,15 +213,15 @@ def story(idx, name, stills=False):
             if e > 0.6:
                 d_.ellipse([82, top - 82, 106, top - 58], fill=(255, 255, 255, int(255 * blink)))
                 d_.text((122, top - 90), "TOP STORY", font=f_tag, fill=WHITE)
-        e = ease(i / 8)
+        e = ease(ic_ / 8)
         x0 = int(60 - 80 * (1 - e)) + sx
         d_.rounded_rectangle([x0, top, x0 + pill_w, top + 62], radius=31, fill=color + (int(255 * e),))
         d_.text((x0 + 28, top + 13), tag, font=f_tag, fill=(12, 16, 36, int(255 * e)))
         cnt = f"{idx + 1}/{N}"; d_.text((W - 60 - f_cnt.getlength(cnt), top + 14), cnt, font=f_cnt, fill=GREY)
-        ts = t - LEAD
+        ts = t - LEAD - INTRO
         for k, (w, wx, wy) in enumerate(words):
             ap = ease((ts - wt[k] + 0.12) / 0.12) if ts > wt[k] - 0.12 else 0
-            if i < 3: ap = max(ap, 0.35 * ease(i / 3))   # whole line shows faintly at once
+            if 0 <= ic_ < 3: ap = max(ap, 0.35 * ease(ic_ / 3))   # whole line shows faintly at once
             spoken = ts >= wt[k]
             cur = spoken and (ts < wt[k + 1] if k + 1 < len(words) else ts < speech)
             col = (12, 16, 36) if cur else (WHITE if spoken else DIM)
