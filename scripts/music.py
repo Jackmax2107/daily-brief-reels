@@ -2,7 +2,7 @@ import sys, json, numpy as np, soundfile as sf
 sr = 44100
 dur = float(sys.argv[1])
 N = int(dur * sr); t = np.arange(N) / sr
-bpm = 104; beat = 60 / bpm; bar = 4 * beat
+bpm = 122; beat = 60 / bpm; bar = 4 * beat
 rng = np.random.default_rng(1)
 
 def note(m): return 440 * 2 ** ((m - 69) / 12)
@@ -45,9 +45,12 @@ while True:
     if s >= N: break
     e = min(N, s + int(0.25 * sr)); tt = np.arange(e - s) / sr
     mix[s:e] += 0.22 * np.exp(-tt * 18) * np.sin(2*np.pi*(50 + 90*np.exp(-tt*30))*tt)
+    if k % 2 == 1:  # clap on 2 and 4
+        ce = min(N, s + int(0.12 * sr)); cl = ce - s
+        mix[s:ce] += 0.10 * rng.standard_normal(cl) * np.exp(-np.arange(cl) / sr * 30)
     hs = s + int(beat / 2 * sr); he = min(N, hs + int(0.05 * sr))
     if hs < N:
-        mix[hs:he] += 0.03 * rng.standard_normal(he - hs) * np.exp(-np.arange(he - hs) / sr * 80)
+        mix[hs:he] += 0.05 * rng.standard_normal(he - hs) * np.exp(-np.arange(he - hs) / sr * 80)
     k += 1
 
 # smooth highs a little, normalise, fades

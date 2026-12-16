@@ -1,39 +1,77 @@
 {
-  "date_label": "16 DEC 2026",
-  "date_long": "16 DECEMBER 2026",
-  "date_spoken": "December sixteenth",
-  "handle": "@thedailybrief.ayush",
-  "output": "reels/2026-12-16-v3.mp4",
-  "stories": [
-    {"tag": "INDIA · TRADE", "region": "india",
-     "line": "India and the EU set to sign the “mother of all deals” today.",
-     "spoken": "India and the E U are set to sign the mother of all deals today in Brussels.",
-     "detail": "The EU will cut tariffs on 99.5% of Indian goods by value, and India’s duty on European wine falls from 150% to 20–30%.",
-     "detail_spoken": "The E U will cut tariffs on ninety-nine point five percent of Indian goods by value, and India's duty on European wine falls from a hundred and fifty percent to twenty to thirty percent."},
-    {"tag": "INDIA · TRADE", "region": "india",
-     "line": "India and the US say their interim trade deal is almost done.",
-     "spoken": "India and the U S say their interim trade deal is almost done.",
-     "detail": "A joint statement in Miami announced the deal’s “substantial conclusion”. Final tariff rates come only after a US hearing on 25 January 2027.",
-     "detail_spoken": "A joint statement in Miami announced the deal's substantial conclusion. Final tariff rates will be set only after a U S hearing on January twenty-fifth, 2027."},
-    {"tag": "INDIA · DISASTER", "region": "india",
-     "line": "Asansol coal mine blast: death toll rises to 18.",
-     "spoken": "In West Bengal, the death toll from the Asansol coal mine blast has risen to eighteen.",
-     "detail": "More than 50 miners were trapped by the explosion. The Army and NDRF are searching, but hopes of finding survivors are fading.",
-     "detail_spoken": "More than fifty miners were trapped by the explosion. The Army and N D R F are searching, but hopes of finding survivors are fading."},
-    {"tag": "WORLD · G20", "region": "world",
-     "line": "The Ukraine war splits leaders at the Miami G20 summit.",
-     "spoken": "The Ukraine war split leaders at the G20 summit in Miami.",
-     "detail": "Trump clashed with Zelensky as European leaders confronted Putin. Still, 19 members backed the final declaration, including $2.5 billion to fight Ebola.",
-     "detail_spoken": "Trump clashed with Zelensky as European leaders confronted Putin. Still, nineteen members backed the final declaration, including two and a half billion dollars to fight Ebola."},
-    {"tag": "WORLD · CONFLICT", "region": "world",
-     "line": "Russia strikes Ukraine even as a prisoner swap begins.",
-     "spoken": "Russia hit Ukraine with deadly strikes, even as a prisoner swap began.",
-     "detail": "The attacks came on the same day the two sides started exchanging prisoners of war.",
-     "detail_spoken": "The attacks came on the same day the two sides started exchanging prisoners of war."},
-    {"tag": "WORLD · SOUTH ASIA", "region": "world",
-     "line": "Bangladesh tightens security on its Victory Day.",
-     "spoken": "Bangladesh tightened security as it celebrated Victory Day.",
-     "detail": "Crowds gathered near the Indian border amid fears that ousted PM Sheikh Hasina could try to return from exile.",
-     "detail_spoken": "Crowds gathered near the Indian border, amid fears that ousted prime minister Sheikh Hasina could try to return from exile."}
-  ]
+ "date_label": "16 DEC 2026",
+ "date_long": "16 DECEMBER 2026",
+ "date_spoken": "December sixteenth",
+ "handle": "@thedailybrief.ayush",
+ "output": "reels/2026-12-16-v4.mp4",
+ "stories": [
+  {
+   "tag": "INDIA · TRADE",
+   "region": "india",
+   "line": "India and the EU set to sign the “mother of all deals” today.",
+   "spoken": "India and the E U are set to sign the mother of all deals today in Brussels.",
+   "detail": "The EU will cut tariffs on 99.5% of Indian goods by value, and India’s duty on European wine falls from 150% to 20–30%.",
+   "detail_spoken": "The E U will cut tariffs on ninety-nine point five percent of Indian goods by value, and India's duty on European wine falls from a hundred and fifty percent to twenty to thirty percent.",
+   "stat": {
+    "value": "99.5%",
+    "label": "of Indian goods by value get EU tariff cuts"
+   }
+  },
+  {
+   "tag": "INDIA · TRADE",
+   "region": "india",
+   "line": "India and the US say their interim trade deal is almost done.",
+   "spoken": "India and the U S say their interim trade deal is almost done.",
+   "detail": "A joint statement in Miami announced the deal’s “substantial conclusion”. Final tariff rates come only after a US hearing on 25 January 2027.",
+   "detail_spoken": "A joint statement in Miami announced the deal's substantial conclusion. Final tariff rates will be set only after a U S hearing on January twenty-fifth, 2027.",
+   "stat": {
+    "value": "JAN 25",
+    "label": "2027 US hearing will fix final tariff rates"
+   }
+  },
+  {
+   "tag": "INDIA · DISASTER",
+   "region": "india",
+   "line": "Asansol coal mine blast: death toll rises to 18.",
+   "spoken": "In West Bengal, the death toll from the Asansol coal mine blast has risen to eighteen.",
+   "detail": "More than 50 miners were trapped by the explosion. The Army and NDRF are searching, but hopes of finding survivors are fading.",
+   "detail_spoken": "More than fifty miners were trapped by the explosion. The Army and N D R F are searching, but hopes of finding survivors are fading.",
+   "stat": {
+    "value": "18",
+    "label": "dead so far · 50+ miners were trapped"
+   }
+  },
+  {
+   "tag": "WORLD · G20",
+   "region": "world",
+   "line": "The Ukraine war splits leaders at the Miami G20 summit.",
+   "spoken": "The Ukraine war split leaders at the G20 summit in Miami.",
+   "detail": "Trump clashed with Zelensky as European leaders confronted Putin. Still, 19 members backed the final declaration, including $2.5 billion to fight Ebola.",
+   "detail_spoken": "Trump clashed with Zelensky as European leaders confronted Putin. Still, nineteen members backed the final declaration, including two and a half billion dollars to fight Ebola.",
+   "stat": {
+    "value": "$2.5B",
+    "label": "for Ebola in the G20 declaration"
+   }
+  },
+  {
+   "tag": "WORLD · CONFLICT",
+   "region": "world",
+   "line": "Russia strikes Ukraine even as a prisoner swap begins.",
+   "spoken": "Russia hit Ukraine with deadly strikes, even as a prisoner swap began.",
+   "detail": "The attacks came on the same day the two sides started exchanging prisoners of war.",
+   "detail_spoken": "The attacks came on the same day the two sides started exchanging prisoners of war."
+  },
+  {
+   "tag": "WORLD · SOUTH ASIA",
+   "region": "world",
+   "line": "Bangladesh tightens security on its Victory Day.",
+   "spoken": "Bangladesh tightened security as it celebrated Victory Day.",
+   "detail": "Crowds gathered near the Indian border amid fears that ousted PM Sheikh Hasina could try to return from exile.",
+   "detail_spoken": "Crowds gathered near the Indian border, amid fears that ousted prime minister Sheikh Hasina could try to return from exile.",
+   "stat": {
+    "value": "16 DEC",
+    "label": "Victory Day, marking the 1971 liberation"
+   }
+  }
+ ]
 }

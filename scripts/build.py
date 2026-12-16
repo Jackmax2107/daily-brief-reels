@@ -18,6 +18,7 @@ OUTPUT = os.path.abspath(_cfg["output"])
 STORIES = [(st["tag"], SAFFRON if st["region"] == "india" else TEAL, st["line"], st.get("detail", ""))
            for st in _cfg["stories"]]
 SPOKEN = [st["spoken"] for st in _cfg["stories"]]
+STATS = [st.get("stat") for st in _cfg["stories"]]
 DET_SPOKEN = [st.get("detail_spoken") or st.get("detail", "") for st in _cfg["stories"]]
 _NUM = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 HOOK_SPOKEN = f"Plus {_NUM.get(len(STORIES) - 1, len(STORIES) - 1)} more stories you need today."
@@ -46,7 +47,8 @@ for i, s in enumerate(SPOKEN):
     end = sum(len(x) for x in parts) / sr
     if i == 0:
         h, _ = tts(HOOK_SPOKEN); parts += [np.zeros(int(0.2 * sr), np.float32), h]
-    scenes.append((f"s{i:02d}", np.concatenate(parts), sr, (head, det_start, det_len, end)))
+    reveal = (det_start + det_len * 0.35) if det_len else head * 0.8
+    scenes.append((f"s{i:02d}", np.concatenate(parts), sr, (head, det_start, det_len, end, reveal)))
 a, sr = tts(OUTRO_SPOKEN); scenes.append(("s99", a, sr, len(a) / sr))
 a, sr = tts(f"This is The Daily Brief, for {DATE_SPOKEN}."); scenes.insert(0, ("si", a, sr, len(a) / sr))
 a, sr = tts("See you tomorrow."); scenes.append(("se", a, sr, len(a) / sr))
@@ -70,6 +72,12 @@ for name, a, sr, sp in scenes:
     buf = np.zeros(int(round(d * sr)), np.float32); s0 = int(lead * sr); buf[s0:s0 + len(a)] = a
     if name in ("si", "se"):
         w = whoosh(sr, 0.7); buf[:len(w)] += w
+    elif name.startswith("s0") or name.startswith("s1"):
+        w = whoosh(sr, 0.45); buf[:len(w)] += w * 0.8
+        if STATS[int(name[1:])]:
+            r0 = int((LEAD + sp[4]) * sr); tt = np.arange(int(0.18 * sr)) / sr
+            pop = (np.sin(2 * np.pi * (880 + 900 * tt) * tt) * np.exp(-tt * 28) * 0.22).astype(np.float32)
+            buf[r0:r0 + len(pop)] += pop[:max(0, len(buf) - r0)]
     sf.write(f"{name}.wav", buf, sr)
 print({k: round(v[0], 2) for k, v in durs.items()}, "total", round(sum(v[0] for v in durs.values()), 2))
 
@@ -94,6 +102,15 @@ f_top = font("InterDisplay-Black.otf", 32); f_date = font("Inter-SemiBold.otf", 
 f_tag = font("Inter-Bold.otf", 30); f_cap = font("InterDisplay-ExtraBold.otf", 78)
 f_det = font("Inter-Medium.otf", 38); f_cnt = font("Inter-Bold.otf", 30)
 f_body = font("Inter-Medium.otf", 44)
+f_lab = font("Inter-SemiBold.otf", 34)
+def _ghost(word):
+    fg = font("InterDisplay-Black.otf", 380); w_ = int(fg.getlength(word + "   ")) * 3
+    im = Image.new("RGBA", (w_, 420), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
+    x = 0
+    while x < w_:
+        g.text((x, 0), word, font=fg, fill=(255, 255, 255, 14)); x += int(fg.getlength(word + "  "))
+    return im
+GHOST = {"INDIA": _ghost("INDIA"), "WORLD": _ghost("WORLD")}
 f_handle = font("Inter-SemiBold.otf", 30)
 
 def chrome(im, idx, color, t_frac, a=1.0):
@@ -141,7 +158,9 @@ T0 = 0.0  # global time for bg drift
 def story(idx, name, stills=False):
     global T0
     tag, color, line, detail = STORIES[idx]
-    d, (speech, det_start, det_len, speech_end) = durs[name]; n = round(d * FPS)
+    d, (speech, det_start, det_len, speech_end, reveal) = durs[name]; n = round(d * FPS)
+    stat = STATS[idx]
+    ghost = GHOST["INDIA" if color == SAFFRON else "WORLD"]
     words, hgt = layout_words(line, f_cap, 950, 92)
     wt = word_times([w for w, _, _ in words], speech)
     dwords, dh = layout_words(detail, f_body, 950, 60) if detail else ([], 0)
@@ -152,8 +171,11 @@ def story(idx, name, stills=False):
     det_y = cap_y + hgt + 36
     base_t = T0
     def fr(i):
-        t = i / FPS; im = bg_at(base_t + t); d_ = ImageDraw.Draw(im, "RGBA")
+        t = i / FPS; im = bg_at(base_t + t)
+        gx = int(t * 45) % (ghost.width - W); im.alpha_composite(ghost.crop((gx, 0, gx + W, ghost.height)), (0, 1130))
+        im = im.convert("RGB"); d_ = ImageDraw.Draw(im, "RGBA")
         chrome(im, idx, color, min(1, i / (n - 1)))
+        sx = int(W * 0.45 * (1 - ease(i / 10)))   # content slides in from the right
         if idx == 0:  # hook: BREAKING flash
             e = ease(i / 6)
             blink = 0.75 + 0.25 * np.sin(t * 8)
@@ -162,7 +184,7 @@ def story(idx, name, stills=False):
                 d_.ellipse([82, top - 82, 106, top - 58], fill=(255, 255, 255, int(255 * blink)))
                 d_.text((122, top - 90), "TOP STORY", font=f_tag, fill=WHITE)
         e = ease(i / 8)
-        x0 = int(60 - 80 * (1 - e))
+        x0 = int(60 - 80 * (1 - e)) + sx
         d_.rounded_rectangle([x0, top, x0 + pill_w, top + 62], radius=31, fill=color + (int(255 * e),))
         d_.text((x0 + 28, top + 13), tag, font=f_tag, fill=(12, 16, 36, int(255 * e)))
         cnt = f"{idx + 1}/{N}"; d_.text((W - 60 - f_cnt.getlength(cnt), top + 14), cnt, font=f_cnt, fill=GREY)
@@ -176,9 +198,9 @@ def story(idx, name, stills=False):
             dy = int(14 * (1 - ap)) if spoken else 0
             if cur:
                 bw = f_cap.getlength(w)
-                d_.rounded_rectangle([60 + wx - 8, cap_y + wy - 4, 60 + wx + bw + 8, cap_y + wy + 90],
+                d_.rounded_rectangle([60 + wx - 8 + sx, cap_y + wy - 4, 60 + wx + bw + 8 + sx, cap_y + wy + 90],
                                      radius=12, fill=color)
-            d_.text((60 + wx, cap_y + wy + dy), w, font=f_cap, fill=col)
+            d_.text((60 + wx + sx, cap_y + wy + dy), w, font=f_cap, fill=col)
         if dwords:
             eb = ease((ts - speech + 0.1) / 0.3)
             if eb > 0:
@@ -187,13 +209,37 @@ def story(idx, name, stills=False):
                     spoken = ts >= dwt[k]
                     cur = spoken and (ts < dwt[k + 1] if k + 1 < len(dwords) else ts < det_start + det_len)
                     col = color if cur else ((225, 230, 242) if spoken else (120, 130, 165))
-                    d_.text((62 + wx, det_y + 28 + wy + int(16 * (1 - eb))), w, font=f_body, fill=col + (int(255 * eb),))
+                    d_.text((62 + wx + sx, det_y + 28 + wy + int(16 * (1 - eb))), w, font=f_body, fill=col + (int(255 * eb),))
+        if stat:
+            es = ease((ts - reveal) / 0.22)
+            if es > 0:
+                sy = det_y + 28 + dh + 50
+                val = stat["value"]; m = re.match(r"^([^\d]*)([\d.,]+)(.*)$", val)
+                if m and es < 1:
+                    num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
+                    val = f"{m.group(1)}{num * min(1, (ts - reveal) / 0.8):.{dec}f}{m.group(3)}"
+                elif m:
+                    num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
+                    val = f"{m.group(1)}{num * min(1, (ts - reveal) / 0.8):.{dec}f}{m.group(3)}"
+                sc = 0.85 + 0.15 * es + 0.06 * np.sin(min(1, es) * np.pi)
+                bw_ = int(W - 120); bh_ = 190
+                d_.rounded_rectangle([60 + sx, sy, 60 + sx + bw_, sy + bh_], radius=28, fill=color + (int(40 * es),),
+                                     outline=color + (int(255 * es),), width=4)
+                fstat = font("InterDisplay-Black.otf", int(96 * sc))
+                d_.text((96 + sx, sy + 22), val, font=fstat, fill=color + (int(255 * es),))
+                vx = 96 + sx + fstat.getlength(val) + 30
+                lab = layout_words(stat["label"], f_lab, W - 60 - vx - 40, 44)[0]
+                for w, wx, wy in lab:
+                    d_.text((vx + wx, sy + 52 + wy), w, font=f_lab, fill=(225, 230, 242, int(255 * es)))
         if idx == 0:
             eh = ease((ts - speech_end - 0.1) / 0.25)
             if eh > 0:
                 msg = f"+{N - 1} more stories  ↓"
-                d_.text((62, det_y + 28 + dh + 40 + int(20 * (1 - eh))), msg, font=font("Inter-Bold.otf", 40),
+                d_.text((W - 60 - f_cnt.getlength(msg) * 1.3, top - 88), msg, font=font("Inter-Bold.otf", 38),
                         fill=SAFFRON + (int(255 * eh),))
+        if i < 10:  # coloured wipe transition
+            wx_ = int(W * 1.2 * ease(i / 10)) - 160
+            d_.rectangle([wx_, 0, wx_ + 160, H], fill=color + (int(200 * (1 - i / 10)),))
         return im
     if stills:
         fr(int(n * 0.7)).convert("RGB").save(f"still_{name}.png")
