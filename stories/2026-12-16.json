@@ -15,6 +15,36 @@
    "stat": {
     "value": "99.5%",
     "label": "of Indian goods by value get EU tariff cuts"
+   },
+   "map": {
+    "highlight": [
+     "India",
+     "EU"
+    ],
+    "pins": [
+     [
+      77.21,
+      28.61,
+      "New Delhi"
+     ],
+     [
+      4.35,
+      50.85,
+      "Brussels"
+     ]
+    ],
+    "arcs": [
+     [
+      [
+       77.21,
+       28.61
+      ],
+      [
+       4.35,
+       50.85
+      ]
+     ]
+    ]
    }
   },
   {
@@ -27,6 +57,37 @@
    "stat": {
     "value": "JAN 25",
     "label": "2027 US hearing will fix final tariff rates"
+   },
+   "map": {
+    "highlight": [
+     "India",
+     "USA"
+    ],
+    "pins": [
+     [
+      77.21,
+      28.61,
+      "New Delhi"
+     ],
+     [
+      -77.04,
+      38.9,
+      "Washington"
+     ]
+    ],
+    "arcs": [
+     [
+      [
+       77.21,
+       28.61
+      ],
+      [
+       -77.04,
+       38.9
+      ]
+     ]
+    ],
+    "zoom": "world"
    }
   },
   {
@@ -39,6 +100,23 @@
    "stat": {
     "value": "18",
     "label": "dead so far · 50+ miners were trapped"
+   },
+   "map": {
+    "highlight": [
+     "India"
+    ],
+    "pins": [
+     [
+      86.98,
+      23.68,
+      "Asansol"
+     ]
+    ],
+    "zoom": "country",
+    "focus": [
+     82,
+     23
+    ]
    }
   },
   {
@@ -51,6 +129,25 @@
    "stat": {
     "value": "$2.5B",
     "label": "for Ebola in the G20 declaration"
+   },
+   "map": {
+    "highlight": [
+     "USA",
+     "Russia",
+     "Ukraine"
+    ],
+    "pins": [
+     [
+      -80.19,
+      25.76,
+      "Miami"
+     ]
+    ],
+    "zoom": "world",
+    "focus": [
+     -20,
+     35
+    ]
    }
   },
   {
@@ -59,7 +156,26 @@
    "line": "Russia strikes Ukraine even as a prisoner swap begins.",
    "spoken": "Russia hit Ukraine with deadly strikes, even as a prisoner swap began.",
    "detail": "The attacks came on the same day the two sides started exchanging prisoners of war.",
-   "detail_spoken": "The attacks came on the same day the two sides started exchanging prisoners of war."
+   "detail_spoken": "The attacks came on the same day the two sides started exchanging prisoners of war.",
+   "map": {
+    "highlight": [
+     "Russia",
+     "Ukraine"
+    ],
+    "pins": [
+     [
+      30.52,
+      50.45,
+      "Kyiv"
+     ],
+     [
+      37.62,
+      55.75,
+      "Moscow"
+     ]
+    ],
+    "zoom": "region"
+   }
   },
   {
    "tag": "WORLD · SOUTH ASIA",
@@ -71,6 +187,23 @@
    "stat": {
     "value": "16 DEC",
     "label": "Victory Day, marking the 1971 liberation"
+   },
+   "map": {
+    "highlight": [
+     "Bangladesh"
+    ],
+    "pins": [
+     [
+      90.41,
+      23.81,
+      "Dhaka"
+     ]
+    ],
+    "zoom": "country",
+    "focus": [
+     90,
+     24
+    ]
    }
   }
  ]
