@@ -95,6 +95,12 @@ class MapScene:
         else:
             self.focus = (40.0, 20.0)
         kz = ZOOM.get(spec.get("zoom", "region"), 8.5)
+        if spec.get("zoom", "region") == "country" and self.hids:  # fit the whole highlighted country
+            m = np.isin(cid, list(self.hids))
+            dl = float(lon[m].max() - lon[m].min()); dt = float(lat[m].max() - lat[m].min())
+            kz = min(kz, self.PW * 0.85 / max(dl, 1), self.PH * 0.9 / max(dt, 1))
+            if not spec.get("focus"):
+                self.focus = (float((lon[m].max() + lon[m].min()) / 2), float((lat[m].max() + lat[m].min()) / 2))
         if len(pts) >= 2:  # fit all points
             dl = max(p[0] for p in pts) - min(p[0] for p in pts)
             dt = max(p[1] for p in pts) - min(p[1] for p in pts)
