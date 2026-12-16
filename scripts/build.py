@@ -19,6 +19,9 @@ STORIES = [(st["tag"], SAFFRON if st["region"] == "india" else TEAL, st["line"],
            for st in _cfg["stories"]]
 SPOKEN = [st["spoken"] for st in _cfg["stories"]]
 STATS = [st.get("stat") for st in _cfg["stories"]]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from icons import draw_icon, pick_icon
+ICONS = [pick_icon(st["tag"], st.get("icon")) for st in _cfg["stories"]]
 DET_SPOKEN = [st.get("detail_spoken") or st.get("detail", "") for st in _cfg["stories"]]
 _NUM = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 HOOK_SPOKEN = f"Plus {_NUM.get(len(STORIES) - 1, len(STORIES) - 1)} more stories you need today."
@@ -160,6 +163,7 @@ def story(idx, name, stills=False):
     tag, color, line, detail = STORIES[idx]
     d, (speech, det_start, det_len, speech_end, reveal) = durs[name]; n = round(d * FPS)
     stat = STATS[idx]
+    icon_kind = ICONS[idx]
     ghost = GHOST["INDIA" if color == SAFFRON else "WORLD"]
     words, hgt = layout_words(line, f_cap, 950, 92)
     wt = word_times([w for w, _, _ in words], speech)
@@ -176,6 +180,11 @@ def story(idx, name, stills=False):
         im = im.convert("RGB"); d_ = ImageDraw.Draw(im, "RGBA")
         chrome(im, idx, color, min(1, i / (n - 1)))
         sx = int(W * 0.45 * (1 - ease(i / 10)))   # content slides in from the right
+        # animated topic icon: zooms in, then keeps moving
+        ez = ease(i / 14); isz = int(140 * (2.0 - ez)) if ez < 1 else 140
+        ic = draw_icon(icon_kind, isz, t, color)
+        icx = W - 60 - 70 + sx; icy = 322 + 70 + int(5 * np.sin(t * 2))
+        im.paste(ic, (icx - isz // 2, icy - isz // 2), ic)
         if idx == 0:  # hook: BREAKING flash
             e = ease(i / 6)
             blink = 0.75 + 0.25 * np.sin(t * 8)
@@ -235,7 +244,7 @@ def story(idx, name, stills=False):
             eh = ease((ts - speech_end - 0.1) / 0.25)
             if eh > 0:
                 msg = f"+{N - 1} more stories  ↓"
-                d_.text((W - 60 - f_cnt.getlength(msg) * 1.3, top - 88), msg, font=font("Inter-Bold.otf", 38),
+                d_.text((410, top - 92), msg, font=font("Inter-Bold.otf", 38),
                         fill=SAFFRON + (int(255 * eh),))
         if i < 10:  # coloured wipe transition
             wx_ = int(W * 1.2 * ease(i / 10)) - 160

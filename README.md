@@ -18,3 +18,14 @@ AI voice (Kokoro, af_heart) + original generated music. 1080×1920, 30 fps.
 ## Caption
 Keyword-rich first line, numbered story list, share/follow line, max 5 hashtags:
 `#IndiaNews #WorldNews #DailyNews` + 2 tags for the day's biggest stories.
+
+## Editorial focus (from 17 Dec 2026)
+Stories are chosen for civil-services-exam relevance (polity & governance, economy, international
+relations, environment, science & tech, schemes, reports & indices, important judgments), each with
+one line of background context. The exam is never named in the reel, caption text or comments —
+only in hashtags.
+
+## Animated icons
+Each story shows an animated topic icon (scripts/icons.py). Set "icon" per story to one of:
+trade, economy, polity, court, defence, environment, science, space, health, disaster, diplomacy,
+security, election, energy, infrastructure — otherwise it is picked from the tag.
