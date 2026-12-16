@@ -1,0 +1,15 @@
+{
+  "date_label": "16 DEC 2026",
+  "date_long": "16 DECEMBER 2026",
+  "date_spoken": "December sixteenth",
+  "handle": "@23222.yash",
+  "output": "reels/2026-12-16.mp4",
+  "stories": [
+    {"tag": "INDIA · TRADE", "region": "india", "line": "India and the EU sign the “mother of all deals” today.", "spoken": "India and the E U sign the mother of all deals today.", "detail": "Tariffs cut or scrapped on 90%+ of goods traded"},
+    {"tag": "INDIA · DEFENCE", "region": "india", "line": "India marks 55 years of Vijay Diwas, honouring the heroes of 1971.", "spoken": "India marks fifty-five years of Vijay Diwas, honouring the heroes of 1971.", "detail": "Tributes at the National War Memorial, New Delhi"},
+    {"tag": "WORLD · G20", "region": "world", "line": "At the Miami G20, the Ukraine war split leaders as Trump clashed with Zelensky.", "spoken": "At the Miami G20, the Ukraine war split leaders, as Trump clashed with Zelensky.", "detail": "19 members still backed the summit declaration"},
+    {"tag": "WORLD · CONFLICT", "region": "world", "line": "Russia hit Ukraine with deadly strikes, even as a prisoner swap began.", "spoken": "Russia hit Ukraine with deadly strikes, even as a prisoner swap began.", "detail": ""},
+    {"tag": "WORLD · SOUTH ASIA", "region": "world", "line": "Bangladesh tightens security ahead of Sheikh Hasina’s planned return.", "spoken": "Bangladesh tightens security ahead of Sheikh Hasina's planned return.", "detail": ""},
+    {"tag": "WORLD · EUROPE", "region": "world", "line": "And a €19 train has broken Eurostar’s Amsterdam–Paris monopoly.", "spoken": "And a nineteen-euro train has broken Eurostar's Amsterdam to Paris monopoly.", "detail": "Plus: new euro notes will feature birds and rivers"}
+  ]
+}
