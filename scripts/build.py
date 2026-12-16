@@ -18,6 +18,7 @@ OUTPUT = os.path.abspath(_cfg["output"])
 STORIES = [(st["tag"], SAFFRON if st["region"] == "india" else TEAL, st["line"], st.get("detail", ""))
            for st in _cfg["stories"]]
 SPOKEN = [st["spoken"] for st in _cfg["stories"]]
+DET_SPOKEN = [st.get("detail_spoken") or st.get("detail", "") for st in _cfg["stories"]]
 _NUM = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 HOOK_SPOKEN = f"Plus {_NUM.get(len(STORIES) - 1, len(STORIES) - 1)} more stories you need today."
 OUTRO_SPOKEN = "Send this to someone who missed the news. Follow for tomorrow's brief."
@@ -31,19 +32,21 @@ KDIR = os.environ.get("KOKORO_DIR", "/home/claude/tts")
 from kokoro_onnx import Kokoro
 K = Kokoro(f"{KDIR}/kokoro.onnx", f"{KDIR}/voices.bin")
 def tts(text):
-    a, sr = K.create(text, voice="af_heart", speed=1.17, lang="en-us")
+    a, sr = K.create(text, voice="af_heart", speed=1.22, lang="en-us")
     a = np.asarray(a, np.float32); nz = np.where(np.abs(a) > 0.01)[0]
     return a[max(nz[0] - 150, 0): nz[-1] + 600], sr
 
 scenes = []  # (name, audio, speech_seconds_list) ; scene 0 = story1 + hook line
 for i, s in enumerate(SPOKEN):
     a, sr = tts(s)
+    head = len(a) / sr; parts = [a]; det_start = det_len = 0.0
+    if DET_SPOKEN[i]:
+        b, _ = tts(DET_SPOKEN[i]); gap = np.zeros(int(0.3 * sr), np.float32)
+        det_start = head + 0.3; det_len = len(b) / sr; parts += [gap, b]
+    end = sum(len(x) for x in parts) / sr
     if i == 0:
-        b, _ = tts(HOOK_SPOKEN)
-        gap = np.zeros(int(0.15 * sr), np.float32)
-        scenes.append(("s00", np.concatenate([a, gap, b]), sr, len(a) / sr))
-    else:
-        scenes.append((f"s{i:02d}", a, sr, len(a) / sr))
+        h, _ = tts(HOOK_SPOKEN); parts += [np.zeros(int(0.2 * sr), np.float32), h]
+    scenes.append((f"s{i:02d}", np.concatenate(parts), sr, (head, det_start, det_len, end)))
 a, sr = tts(OUTRO_SPOKEN); scenes.append(("s99", a, sr, len(a) / sr))
 a, sr = tts(f"This is The Daily Brief, for {DATE_SPOKEN}."); scenes.insert(0, ("si", a, sr, len(a) / sr))
 a, sr = tts("See you tomorrow."); scenes.append(("se", a, sr, len(a) / sr))
@@ -90,6 +93,7 @@ def bg_at(t):  # slow drift keeps motion on screen
 f_top = font("InterDisplay-Black.otf", 32); f_date = font("Inter-SemiBold.otf", 28)
 f_tag = font("Inter-Bold.otf", 30); f_cap = font("InterDisplay-ExtraBold.otf", 78)
 f_det = font("Inter-Medium.otf", 38); f_cnt = font("Inter-Bold.otf", 30)
+f_body = font("Inter-Medium.otf", 44)
 f_handle = font("Inter-SemiBold.otf", 30)
 
 def chrome(im, idx, color, t_frac, a=1.0):
@@ -137,13 +141,15 @@ T0 = 0.0  # global time for bg drift
 def story(idx, name, stills=False):
     global T0
     tag, color, line, detail = STORIES[idx]
-    d, speech = durs[name]; n = round(d * FPS)
+    d, (speech, det_start, det_len, speech_end) = durs[name]; n = round(d * FPS)
     words, hgt = layout_words(line, f_cap, 950, 92)
     wt = word_times([w for w, _, _ in words], speech)
+    dwords, dh = layout_words(detail, f_body, 950, 60) if detail else ([], 0)
+    dwt = det_start + word_times([w for w, _, _ in dwords], det_len) if dwords else []
     pill_w = int(f_tag.getlength(tag)) + 56
-    top = 560 if idx else 640
+    top = 470 if idx else 540
     cap_y = top + 110
-    det_y = cap_y + hgt + 40
+    det_y = cap_y + hgt + 36
     base_t = T0
     def fr(i):
         t = i / FPS; im = bg_at(base_t + t); d_ = ImageDraw.Draw(im, "RGBA")
@@ -165,7 +171,7 @@ def story(idx, name, stills=False):
             ap = ease((ts - wt[k] + 0.12) / 0.12) if ts > wt[k] - 0.12 else 0
             if i < 3: ap = max(ap, 0.35 * ease(i / 3))   # whole line shows faintly at once
             spoken = ts >= wt[k]
-            cur = spoken and (k + 1 == len(words) or ts < wt[k + 1])
+            cur = spoken and (ts < wt[k + 1] if k + 1 < len(words) else ts < speech)
             col = (12, 16, 36) if cur else (WHITE if spoken else DIM)
             dy = int(14 * (1 - ap)) if spoken else 0
             if cur:
@@ -173,16 +179,20 @@ def story(idx, name, stills=False):
                 d_.rounded_rectangle([60 + wx - 8, cap_y + wy - 4, 60 + wx + bw + 8, cap_y + wy + 90],
                                      radius=12, fill=color)
             d_.text((60 + wx, cap_y + wy + dy), w, font=f_cap, fill=col)
-        if detail:
-            eb = ease((ts - speech * 0.55) / 0.3)
+        if dwords:
+            eb = ease((ts - speech + 0.1) / 0.3)
             if eb > 0:
                 d_.rectangle([62, det_y, 62 + int(90 * eb), det_y + 7], fill=color)
-                d_.text((62, det_y + 26 + int(20 * (1 - eb))), detail, font=f_det, fill=(205, 212, 230, int(255 * eb)))
+                for k, (w, wx, wy) in enumerate(dwords):
+                    spoken = ts >= dwt[k]
+                    cur = spoken and (ts < dwt[k + 1] if k + 1 < len(dwords) else ts < det_start + det_len)
+                    col = color if cur else ((225, 230, 242) if spoken else (120, 130, 165))
+                    d_.text((62 + wx, det_y + 28 + wy + int(16 * (1 - eb))), w, font=f_body, fill=col + (int(255 * eb),))
         if idx == 0:
-            eh = ease((ts - speech - 0.1) / 0.25)
+            eh = ease((ts - speech_end - 0.1) / 0.25)
             if eh > 0:
                 msg = f"+{N - 1} more stories  ↓"
-                d_.text((62, det_y + 110 + int(20 * (1 - eh))), msg, font=font("Inter-Bold.otf", 40),
+                d_.text((62, det_y + 28 + dh + 40 + int(20 * (1 - eh))), msg, font=font("Inter-Bold.otf", 40),
                         fill=SAFFRON + (int(255 * eh),))
         return im
     if stills:

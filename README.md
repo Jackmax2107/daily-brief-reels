@@ -3,7 +3,7 @@
 The Daily Brief — a ~40 s vertical news reel (India + World) for Instagram @thedailybrief.ayush.
 
 ## Daily workflow
-1. Research 6 stories (2–3 India, 3–4 World) and write `stories/YYYY-MM-DD.json` (see `stories/2026-12-16.json`).
+1. Research 6 stories (exactly 3 India + 3 World), each with a 1–2 sentence detail and write `stories/YYYY-MM-DD.json` (see `stories/2026-12-16.json`).
 2. `sh scripts/setup.sh` (fresh machine only).
 3. `python3 scripts/build.py /tmp/build stories/YYYY-MM-DD.json` → writes `reels/YYYY-MM-DD.mp4`.
 4. Commit + push. Public link for Instagram:
