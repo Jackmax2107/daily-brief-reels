@@ -1,6 +1,6 @@
 # daily-brief-reels
 
-The Daily Brief — a ~40 s vertical news reel (India + World) for Instagram @23222.yash.
+The Daily Brief — a ~40 s vertical news reel (India + World) for Instagram @thedailybrief.ayush.
 
 ## Daily workflow
 1. Research 6 stories (2–3 India, 3–4 World) and write `stories/YYYY-MM-DD.json` (see `stories/2026-12-16.json`).

@@ -9,7 +9,7 @@ def font(n, s): return ImageFont.truetype(F + n, s)
 WHITE, GREY, DIM = (245, 247, 252), (170, 180, 205), (95, 105, 140)
 SAFFRON, TEAL, GREEN, RED = (255, 153, 51), (38, 214, 196), (19, 136, 8), (255, 72, 88)
 _cfg = json.load(open(os.path.abspath(sys.argv[2])))
-HANDLE = _cfg.get("handle", "@23222.yash")
+HANDLE = _cfg.get("handle", "@thedailybrief.ayush")
 DATE = _cfg["date_label"]            # e.g. "16 DEC 2026"
 DATE_LONG = _cfg["date_long"]        # e.g. DATE_LONG
 DATE_SPOKEN = _cfg["date_spoken"]    # e.g. "December sixteenth"
@@ -205,7 +205,8 @@ def outro(stills=False):
         dr.text((60, 820 + int(40 * (1 - e1))), "Send this to", font=f1, fill=WHITE + (int(255 * e1),))
         dr.text((60, 925 + int(40 * (1 - e1))), "someone who", font=f1, fill=WHITE + (int(255 * e1),))
         dr.text((60, 1030 + int(40 * (1 - e1))), "missed the news.", font=f1, fill=SAFFRON + (int(255 * e1),))
-        dr.rounded_rectangle([60, 1200, 60 + int(560 * e2), 1290], radius=45, fill=WHITE + (int(255 * e2),))
+        bwid = int(f2.getlength(f"Follow {HANDLE}")) + 80
+        dr.rounded_rectangle([60, 1200, 60 + int(bwid * e2), 1290], radius=45, fill=WHITE + (int(255 * e2),))
         if e2 > 0.7:
             dr.text((100, 1222), f"Follow {HANDLE}", font=f2, fill=(12, 16, 36))
         dr.text((60, 1330), "New brief every day · India + World", font=f_det, fill=GREY + (int(255 * e3),))
