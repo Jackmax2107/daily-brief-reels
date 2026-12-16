@@ -134,7 +134,7 @@ def chrome(im, idx, color, t_frac, a=1.0):
             if fill > 0:
                 d.rounded_rectangle([x0, 300, x0 + seg * fill, 308], radius=4,
                                     fill=(SAFFRON if STORIES[i][1] == SAFFRON else TEAL) + (al,))
-    d.text((60, 1500), HANDLE, font=f_handle, fill=GREY + (int(al * 0.9),))
+    if idx is not None and idx >= N: d.text((60, 1500), HANDLE, font=f_handle, fill=GREY + (int(al * 0.9),))
 
 def layout_words(text, fnt, width, lh):
     words, pos, x, y = text.split(), [], 0, 0
@@ -160,119 +160,128 @@ def encode(name, fn, n):
     os.replace(tmp, f"{name}.mp4")
 
 T0 = 0.0  # global time for bg drift
+MAP_X, MAP_Y, PW, PH = 60, 330, 960, 470
+CW = 880                                   # text column width (keeps clear of Instagram's right-side buttons)
+f_cap2 = font("InterDisplay-ExtraBold.otf", 72)
+f_det2 = font("Inter-Medium.otf", 40)
+_rng = np.random.default_rng(7)
+PARTS = [(_rng.uniform(0, W), _rng.uniform(0, H), _rng.uniform(25, 70), _rng.uniform(2, 5), _rng.uniform(0, 6.28)) for _ in range(46)]
+from mapviz import MapScene, panel_mask
+PMASK = Image.fromarray(panel_mask(PW, PH))
+MAPS = [st.get("map") for st in _cfg["stories"]]
+
+def default_map(region):
+    if region == "india":
+        return {"highlight": ["India"], "zoom": "country", "focus": [80, 22]}
+    return {"zoom": "world", "focus": [30, 25]}
+
 def story(idx, name, stills=False):
     global T0
     tag, color, line, detail = STORIES[idx]
     d, (speech, det_start, det_len, speech_end, reveal) = durs[name]; n = round(d * FPS)
     stat = STATS[idx]
-    icon_kind = ICONS[idx]
     ghost = GHOST["INDIA" if color == SAFFRON else "WORLD"]
-    words, hgt = layout_words(line, f_cap, 950, 92)
+    ms = MapScene(MAPS[idx] or default_map("india" if color == SAFFRON else "world"), color, (PW, PH))
+    words, hgt = layout_words(line, f_cap2, CW + 20, 84)
     wt = word_times([w for w, _, _ in words], speech)
-    dwords, dh = layout_words(detail, f_body, 950, 60) if detail else ([], 0)
+    dwords, dh = layout_words(detail, f_det2, CW, 54) if detail else ([], 0)
     dwt = det_start + word_times([w for w, _, _ in dwords], det_len) if dwords else []
     pill_w = int(f_tag.getlength(tag)) + 56
-    top = 470 if idx else 540
-    cap_y = top + 110
-    det_y = cap_y + hgt + 36
+    top = MAP_Y + PH + 30
+    cap_y = top + 90
+    det_y = cap_y + hgt + 24
     base_t = T0
     def fr(i):
         t = i / FPS; im = bg_at(base_t + t)
-        gx = int(t * 45) % (ghost.width - W); im.alpha_composite(ghost.crop((gx, 0, gx + W, ghost.height)), (0, 1130))
+        gx = int(t * 45) % (ghost.width - W); im.alpha_composite(ghost.crop((gx, 0, gx + W, ghost.height)), (0, 1560))
         im = im.convert("RGB"); d_ = ImageDraw.Draw(im, "RGBA")
+        # floating light particles
+        for (px, py, sp, sz, ph) in PARTS:
+            y = (py - (base_t + t) * sp) % H; a = int(70 + 60 * np.sin(t * 2 + ph))
+            d_.ellipse([px - sz, y - sz, px + sz, y + sz], fill=color + (a,))
         chrome(im, idx, color, min(1, i / (n - 1)))
-        NI = int(INTRO * FPS); ic_ = i - NI          # content frames start after the intro
-        sx = int(W * 0.45 * (1 - ease(ic_ / 10))) if ic_ >= 0 else W * 3   # content slides in from the right
-        # animated topic icon: zooms in, then keeps moving
-        BIG, SMALL = 520, 150
-        cx0, cy0 = W // 2, 900
-        cx1, cy1 = W - 60 - SMALL // 2, 322 + SMALL // 2
-        fly = ease((i - (NI - 6)) / 12)
-        if fly < 1:
-            pop = ease(i / 9); bounce = 1 + 0.12 * np.sin(min(1, i / 12) * np.pi)
-            isz = int((BIG * pop * bounce) * (1 - fly) + SMALL * fly)
-            icx = int(cx0 + (cx1 - cx0) * fly); icy = int(cy0 + (cy1 - cy0) * fly)
-            if fly < 0.6:  # pulsing rings + topic label
-                ra = 1 - fly / 0.6
-                for k in range(3):
-                    ph = (t * 1.4 + k / 3) % 1.0
-                    rr = int(BIG / 2 + 40 + 260 * ph)
-                    d_.ellipse([cx0 - rr, cy0 - rr, cx0 + rr, cy0 + rr], outline=color + (int(180 * (1 - ph) * ra * pop),), width=6)
-                lab = tag
-                fl = font("InterDisplay-Black.otf", 64)
-                d_.text((cx0 - fl.getlength(lab) / 2, cy0 + BIG // 2 + 60), lab, font=fl, fill=WHITE + (int(255 * ra * pop),))
+        NI = int(INTRO * FPS); ic_ = i - NI          # text starts after the map's opening zoom
+        sx = int(W * 0.45 * (1 - ease(ic_ / 10))) if ic_ >= 0 else W * 3
+        # --- animated map panel ---
+        pe = ease(i / 8)
+        panel = Image.fromarray(ms.render(t))
+        if pe < 1:
+            sc = 0.9 + 0.1 * pe
+            pw2, ph2 = int(PW * sc), int(PH * sc)
+            panel = panel.resize((pw2, ph2)); mk = PMASK.resize((pw2, ph2)).point(lambda v: int(v * pe))
+            im.paste(panel, (MAP_X + (PW - pw2) // 2, MAP_Y + (PH - ph2) // 2), mk)
         else:
-            isz = SMALL; icx = cx1; icy = cy1 + int(5 * np.sin(t * 2))
-        if isz > 4:
-            ic = draw_icon(icon_kind, isz, t, color)
-            im.paste(ic, (icx - isz // 2, icy - isz // 2), ic)
-        if idx == 0:  # hook: BREAKING flash
-            e = ease(i / 6)
-            blink = 0.75 + 0.25 * np.sin(t * 8)
-            d_.rounded_rectangle([60, top - 100, 60 + int(330 * e), top - 40], radius=10, fill=RED + (int(255 * e),))
+            im.paste(panel, (MAP_X, MAP_Y), PMASK)
+        d_.rounded_rectangle([MAP_X, MAP_Y, MAP_X + PW, MAP_Y + PH], radius=36, outline=color + (int(110 * pe),), width=3)
+        hw = f_handle.getlength(HANDLE) + 32
+        d_.rounded_rectangle([MAP_X + 20, MAP_Y + PH - 62, MAP_X + 20 + hw, MAP_Y + PH - 20], radius=21, fill=(6, 10, 26, 190))
+        d_.text((MAP_X + 36, MAP_Y + PH - 56), HANDLE, font=f_handle, fill=(220, 226, 240))
+        if idx == 0:  # hook: TOP STORY badge on the map
+            e = ease(i / 6); blink = 0.75 + 0.25 * np.sin(t * 8)
+            d_.rounded_rectangle([MAP_X + 20, MAP_Y + 20, MAP_X + 20 + int(250 * e), MAP_Y + 76], radius=10, fill=RED + (int(255 * e),))
             if e > 0.6:
-                d_.ellipse([82, top - 82, 106, top - 58], fill=(255, 255, 255, int(255 * blink)))
-                d_.text((122, top - 90), "TOP STORY", font=f_tag, fill=WHITE)
+                d_.ellipse([MAP_X + 38, MAP_Y + 36, MAP_X + 60, MAP_Y + 58], fill=(255, 255, 255, int(255 * blink)))
+                d_.text((MAP_X + 72, MAP_Y + 31), "TOP STORY", font=f_tag, fill=WHITE)
         e = ease(ic_ / 8)
         x0 = int(60 - 80 * (1 - e)) + sx
         d_.rounded_rectangle([x0, top, x0 + pill_w, top + 62], radius=31, fill=color + (int(255 * e),))
         d_.text((x0 + 28, top + 13), tag, font=f_tag, fill=(12, 16, 36, int(255 * e)))
-        cnt = f"{idx + 1}/{N}"; d_.text((W - 60 - f_cnt.getlength(cnt), top + 14), cnt, font=f_cnt, fill=GREY)
+        cnt = f"{idx + 1}/{N}"; d_.text((60 + CW - f_cnt.getlength(cnt), top + 14), cnt, font=f_cnt, fill=GREY)
         ts = t - LEAD - INTRO
         for k, (w, wx, wy) in enumerate(words):
             ap = ease((ts - wt[k] + 0.12) / 0.12) if ts > wt[k] - 0.12 else 0
-            if 0 <= ic_ < 3: ap = max(ap, 0.35 * ease(ic_ / 3))   # whole line shows faintly at once
+            if 0 <= ic_ < 3: ap = max(ap, 0.35 * ease(ic_ / 3))
             spoken = ts >= wt[k]
             cur = spoken and (ts < wt[k + 1] if k + 1 < len(words) else ts < speech)
             col = (12, 16, 36) if cur else (WHITE if spoken else DIM)
-            dy = int(14 * (1 - ap)) if spoken else 0
+            dy = int(12 * (1 - ap)) if spoken else 0
             if cur:
-                bw = f_cap.getlength(w)
-                d_.rounded_rectangle([60 + wx - 8 + sx, cap_y + wy - 4, 60 + wx + bw + 8 + sx, cap_y + wy + 90],
-                                     radius=12, fill=color)
-            d_.text((60 + wx + sx, cap_y + wy + dy), w, font=f_cap, fill=col)
+                bw = f_cap2.getlength(w)
+                d_.rounded_rectangle([60 + wx - 8 + sx, cap_y + wy - 2, 60 + wx + bw + 8 + sx, cap_y + wy + 82], radius=12, fill=color)
+            d_.text((60 + wx + sx, cap_y + wy + dy), w, font=f_cap2, fill=col)
         if dwords:
             eb = ease((ts - speech + 0.1) / 0.3)
             if eb > 0:
-                d_.rectangle([62, det_y, 62 + int(90 * eb), det_y + 7], fill=color)
+                d_.rectangle([62, det_y, 62 + int(90 * eb), det_y + 6], fill=color)
                 for k, (w, wx, wy) in enumerate(dwords):
                     spoken = ts >= dwt[k]
                     cur = spoken and (ts < dwt[k + 1] if k + 1 < len(dwords) else ts < det_start + det_len)
                     col = color if cur else ((225, 230, 242) if spoken else (120, 130, 165))
-                    d_.text((62 + wx + sx, det_y + 28 + wy + int(16 * (1 - eb))), w, font=f_body, fill=col + (int(255 * eb),))
+                    d_.text((62 + wx + sx, det_y + 22 + wy + int(14 * (1 - eb))), w, font=f_det2, fill=col + (int(255 * eb),))
         if stat:
             es = ease((ts - reveal) / 0.22)
             if es > 0:
-                sy = det_y + 28 + dh + 50
+                sy = det_y + 22 + dh + 34
                 val = stat["value"]; m = re.match(r"^([^\d]*)([\d.,]+)(.*)$", val)
-                if m and es < 1:
+                if m:
                     num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
                     val = f"{m.group(1)}{num * min(1, (ts - reveal) / 0.8):.{dec}f}{m.group(3)}"
-                elif m:
-                    num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
-                    val = f"{m.group(1)}{num * min(1, (ts - reveal) / 0.8):.{dec}f}{m.group(3)}"
-                sc = 0.85 + 0.15 * es + 0.06 * np.sin(min(1, es) * np.pi)
-                bw_ = int(W - 120); bh_ = 190
-                d_.rounded_rectangle([60 + sx, sy, 60 + sx + bw_, sy + bh_], radius=28, fill=color + (int(40 * es),),
+                scl = 0.85 + 0.15 * es + 0.06 * np.sin(min(1, es) * np.pi)
+                bh_ = 150
+                d_.rounded_rectangle([60 + sx, sy, 60 + sx + CW, sy + bh_], radius=26, fill=color + (int(40 * es),),
                                      outline=color + (int(255 * es),), width=4)
-                fstat = font("InterDisplay-Black.otf", int(96 * sc))
-                d_.text((96 + sx, sy + 22), val, font=fstat, fill=color + (int(255 * es),))
-                vx = 96 + sx + fstat.getlength(val) + 30
-                lab = layout_words(stat["label"], f_lab, W - 60 - vx - 40, 44)[0]
+                fstat = font("InterDisplay-Black.otf", int(84 * scl))
+                d_.text((92 + sx, sy + 20), val, font=fstat, fill=color + (int(255 * es),))
+                vx = 92 + sx + fstat.getlength(val) + 28
+                lab = layout_words(stat["label"], f_lab, 60 + CW - vx - 30, 42)[0]
+                ly = sy + (bh_ - 42 * (max(w[2] for w in lab) // 42 + 1)) // 2 if lab else sy
                 for w, wx, wy in lab:
-                    d_.text((vx + wx, sy + 52 + wy), w, font=f_lab, fill=(225, 230, 242, int(255 * es)))
+                    d_.text((vx + wx, ly + wy), w, font=f_lab, fill=(225, 230, 242, int(255 * es)))
         if idx == 0:
             eh = ease((ts - speech_end - 0.1) / 0.25)
             if eh > 0:
                 msg = f"+{N - 1} more stories  ↓"
-                d_.text((410, top - 92), msg, font=font("Inter-Bold.otf", 38),
-                        fill=SAFFRON + (int(255 * eh),))
+                fm = font("Inter-Bold.otf", 36)
+                mw = fm.getlength(msg) + 36
+                d_.rounded_rectangle([MAP_X + PW - 20 - mw, MAP_Y + 20, MAP_X + PW - 20, MAP_Y + 74], radius=27, fill=(6, 10, 26, int(200 * eh)))
+                d_.text((MAP_X + PW - 2 - mw, MAP_Y + 27), msg, font=fm, fill=SAFFRON + (int(255 * eh),))
         if i < 10:  # coloured wipe transition
             wx_ = int(W * 1.2 * ease(i / 10)) - 160
             d_.rectangle([wx_, 0, wx_ + 160, H], fill=color + (int(200 * (1 - i / 10)),))
         return im
     if stills:
         fr(int(n * 0.7)).convert("RGB").save(f"still_{name}.png")
+        fr(int(INTRO * FPS * 0.6)).convert("RGB").save(f"intro_{name}.png")
     else:
         encode(name, fr, n)
     T0 += d

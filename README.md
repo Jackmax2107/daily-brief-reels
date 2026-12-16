@@ -29,3 +29,12 @@ only in hashtags.
 Each story shows an animated topic icon (scripts/icons.py). Set "icon" per story to one of:
 trade, economy, polity, court, defence, environment, science, space, health, disaster, diplomacy,
 security, election, energy, infrastructure — otherwise it is picked from the tag.
+
+## Animated map (replaces the icons, 17 Dec 2026)
+Each story shows a glowing dot-matrix map panel (scripts/mapviz.py): the camera zooms from the whole world
+to the story's location, highlighted countries glow, neon arcs fly between places and pins pulse with labels.
+Per story add a "map" object, e.g.
+  {"highlight": ["India", "EU"], "pins": [[77.21, 28.61, "New Delhi"], [4.35, 50.85, "Brussels"]],
+   "arcs": [[[77.21, 28.61], [4.35, 50.85]]], "zoom": "region"}
+highlight = Natural Earth country names ("EU" = 27 members; USA/UK aliases work); pins = [lon, lat, label];
+arcs = [[lon, lat], [lon, lat]]; zoom = world | region | country | city; optional focus = [lon, lat].
