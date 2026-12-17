@@ -423,6 +423,18 @@ def frame(i):
             fs_ = hf(42, 600); d.text(((W - fs_.getlength(sub)) / 2, 980), sub, font=fs_, fill=(200, 210, 230, int(255 * e)))
         fd = hf(40, 600); hl = HANDLE
         d.text(((W - fd.getlength(hl)) / 2, 1060), hl, font=fd, fill=GREY + (int(255 * e),))
+        nx = en.get("next")                      # what comes next (time + topic)
+        if nx:
+            ne = ease((tt - 0.5) / 0.35)
+            if ne > 0:
+                y0 = 1170 + int(40 * (1 - ne)); col = COLS["blue"]
+                tl, th = lay(nx["topic"], hf(54), 820, 66); hgt = 110 + th
+                glow = int(80 + 60 * np.sin(t * 5))
+                d.rounded_rectangle([BOX_X - 8, y0 - 8, BOX_X + BOX_W + 8, y0 + hgt + 8], radius=30, outline=col + (int(glow * ne),), width=6)
+                d.rounded_rectangle([BOX_X, y0, BOX_X + BOX_W, y0 + hgt], radius=26, fill=(16, 22, 48, int(255 * ne)), outline=col + (int(255 * ne),), width=3)
+                lab = nx.get("label", "अगली reel"); fl2 = hf(36, 600)
+                d.text(((W - fl2.getlength(lab)) / 2, y0 + 20), lab, font=fl2, fill=ORANGE + (int(255 * ne),))
+                centered(d, tl, hf(54), y0 + 78, WHITE + (int(255 * ne),), 66)
         if TOTAL - t < 0.7:
             d.rectangle([0, 0, W, H], fill=(0, 0, 0, int(255 * (1 - (TOTAL - t) / 0.7))))
     else:  # outro
