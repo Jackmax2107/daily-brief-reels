@@ -98,12 +98,15 @@ def gemini_segments(texts):
             got = None
             for key in GKEYS:
                 if (model, key) in dead: continue
-                for attempt in range(2):
+                for attempt in range(5):
                     try:
                         got = _trim(_gemini_call(model, text, key)); break
                     except urllib.error.HTTPError as e:
-                        if e.code == 429: dead.add((model, key)); print("gemini", model, "key quota used up", flush=True); break
-                        if e.code in (500, 502, 503, 504): time.sleep(20); continue
+                        body = e.read()
+                        if e.code == 429 and b"PerDay" in body:
+                            dead.add((model, key)); print("gemini", model, "key daily quota used up", flush=True); break
+                        if e.code in (429, 500, 502, 503, 504):            # per-minute limit / server busy -> wait
+                            print("gemini", model, e.code, "waiting", flush=True); time.sleep(35); continue
                         print("gemini", model, e.code, e.read()[:120], flush=True); break
                     except Exception as e:
                         print("gemini", model, repr(e)[:120], flush=True); time.sleep(10)
