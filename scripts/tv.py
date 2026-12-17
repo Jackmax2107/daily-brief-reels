@@ -73,7 +73,7 @@ def gap(s): return np.zeros(int(s * SR), np.float32)
 
 scenes = []  # dicts: name, audio, timing info
 a = tts(cfg.get("intro_spoken") or f"Good evening. This is The Daily Brief for {cfg['date_spoken']}. Here are today's top stories.")
-scenes.append(dict(name="intro", audio=np.concatenate([gap(1.3), a, gap(0.4)])))
+scenes.append(dict(name="intro", audio=np.concatenate([gap(3.1), a, gap(0.4)])))
 for i, st in enumerate(STORIES):
     h = tts(st["spoken"]); d = tts(st.get("detail_spoken") or st.get("detail", "")) if st.get("detail") else np.zeros(0, np.float32)
     lead = 0.5
@@ -84,6 +84,10 @@ for i, st in enumerate(STORIES):
     au = np.concatenate(parts)
     scenes.append(dict(name=f"s{i:02d}", idx=i, audio=au, head_start=lead, head=head,
                        det_start=det_start, det=len(d) / SR, reveal=det_start + len(d) / SR * 0.35))
+QZ = cfg.get("quiz")
+if QZ:
+    a = tts(QZ["spoken"])
+    scenes.append(dict(name="quiz", audio=np.concatenate([gap(0.7), a, gap(6.2)]), q_voice=0.7 + len(a) / SR))
 a = tts(cfg.get("outro_spoken") or "That's the brief for today. Send this to someone who missed the news, and follow for tomorrow's update. Good night.")
 scenes.append(dict(name="outro", audio=np.concatenate([gap(0.3), a, gap(1.6)])))
 for sc in scenes:
@@ -95,8 +99,79 @@ for sc in scenes:
     env = np.array([np.sqrt(np.mean(au[k * hop:(k + 1) * hop] ** 2) + 1e-9) for k in range(fr)])
     env = np.clip(env / (np.percentile(env[env > 1e-3], 90) if (env > 1e-3).any() else 1), 0, 1.2)
     sc["env"] = np.convolve(env, [0.25, 0.5, 0.25], mode="same")
-    sf.write(f"{sc['name']}.wav", au, SR)
 TOTAL = sum(sc["dur"] for sc in scenes)
+
+# ---------------- sound effects ----------------
+_rng = np.random.default_rng(5)
+def _lp(x, a0, a1):
+    y = np.zeros_like(x); v = 0.0; n = len(x)
+    for k in range(n):
+        a_ = a0 + (a1 - a0) * k / n; v += a_ * (x[k] - v); y[k] = v
+    return y
+def fx_whoosh(d=0.45, g=0.5):
+    n = int(d * SR); x = _rng.standard_normal(n).astype(np.float32)
+    y = _lp(x, 0.02, 0.3); env = np.sin(np.pi * np.arange(n) / n) ** 2
+    return (y / (np.abs(y).max() + 1e-9) * env * g).astype(np.float32)
+def fx_impact(g=0.8):
+    t = np.arange(int(0.7 * SR)) / SR
+    boom = np.sin(2 * np.pi * (52 + 50 * np.exp(-t * 14)) * t) * np.exp(-t * 5.5)
+    crack = _rng.standard_normal(len(t)) * np.exp(-t * 45) * 0.5
+    return ((boom + crack) * g).astype(np.float32)
+def fx_alarm(g=0.16):
+    t = np.arange(int(0.9 * SR)) / SR
+    f = np.where((t // 0.15) % 2 == 0, 880, 660)
+    return (np.sign(np.sin(2 * np.pi * f * t)) * g * np.minimum(1, (0.9 - t) * 8)).astype(np.float32)
+def fx_riser(d=0.8, g=0.22):
+    t = np.arange(int(d * SR)) / SR
+    sweep = np.sin(2 * np.pi * (200 * t + 600 * t * t / d)); nz = _rng.standard_normal(len(t)) * 0.4
+    return ((sweep * 0.6 + nz * (t / d)) * (t / d) ** 2 * g).astype(np.float32)
+def fx_pop(g=0.3):
+    t = np.arange(int(0.18 * SR)) / SR
+    return (np.sin(2 * np.pi * (880 + 900 * t) * t) * np.exp(-t * 28) * g).astype(np.float32)
+def fx_tick(g=0.25):
+    t = np.arange(int(0.03 * SR)) / SR
+    return (_rng.standard_normal(len(t)) * np.exp(-t * 300) * g).astype(np.float32)
+def fx_beep(g=0.2):
+    t = np.arange(int(0.25 * SR)) / SR
+    return (np.sin(2 * np.pi * 1200 * t) * np.minimum(1, (0.25 - t) * 30) * g).astype(np.float32)
+def fx_static(g=0.12):
+    t = np.arange(int(0.8 * SR)) / SR
+    return (_rng.standard_normal(len(t)) * np.exp(-t * 4) * g).astype(np.float32)
+def place(buf, clip, at):
+    i0 = int(at * SR)
+    if i0 >= len(buf) or i0 < 0: return
+    m = min(len(clip), len(buf) - i0); buf[i0:i0 + m] += clip[:m]
+
+def story_shots(sc):
+    """Camera plan for a story: list of (start, shot)."""
+    T1 = max(1.9, min(2.7, sc["head_start"] + sc["head"]))
+    plan = [(0.0, "map"), (T1, "wide")]
+    st = STORIES[sc["idx"]]
+    if st.get("stat"):
+        plan += [(sc["det_start"], "close"), (sc["reveal"], "stat"), (sc["reveal"] + 1.7, "wide")]
+    else:
+        plan += [(sc["det_start"], "close"), (max(sc["det_start"] + 1.0, sc["dur"] - 1.0), "wide")]
+    return [(a, b) for a, b in plan if a < sc["dur"]]
+
+for sc in scenes:
+    au = sc["audio"]
+    if sc["name"] == "intro":
+        place(au, fx_static(), 0.0); place(au, fx_alarm(), 1.15); place(au, fx_impact(), 1.2); place(au, fx_whoosh(), 2.95)
+    elif sc["name"] == "quiz":
+        place(au, fx_impact(0.6), 0.05)
+        for k in range(len(QZ["options"])): place(au, fx_pop(), 0.9 + k * 0.45)
+        for k in range(5): place(au, fx_tick(), sc["q_voice"] + 0.4 + k)
+        place(au, fx_beep(), sc["q_voice"] + 5.4)
+    elif sc["name"] == "outro":
+        place(au, fx_whoosh(), 0.0)
+    else:
+        sc["shots"] = story_shots(sc)
+        for a_, shot in sc["shots"]:
+            place(au, fx_whoosh(0.4, 0.45), max(0, a_ - 0.1))
+        place(au, fx_impact(0.55), 0.35)
+        if STORIES[sc["idx"]].get("stat"):
+            place(au, fx_riser(), max(0, sc["reveal"] - 0.8)); place(au, fx_pop(0.35), sc["reveal"]); place(au, fx_impact(0.4), sc["reveal"])
+    sf.write(f"{sc['name']}.wav", au, SR)
 print("total", round(TOTAL, 2))
 
 # ---------------- helpers ----------------
@@ -515,90 +590,228 @@ def finish(im):
 # ---------------- scenes ----------------
 GT = [0.0]
 def blink_at(gt): return (gt % 3.7) < 0.12
+BLUR = Image.fromarray((np.asarray(STUDIO.filter(ImageFilter.GaussianBlur(16))).astype(np.float32) * 0.55).astype(np.uint8))
+FULL = (20, 230, 1040, 1060)
+FMASK = Image.fromarray(panel_mask(FULL[2], FULL[3], 30))
+f_punch = tfont("InterDisplay-Black.otf", 92)
+f_num = font("InterDisplay-Black.otf", 120)
+f_big = font("InterDisplay-Black.otf", 250)
+f_quiz_q = tfont("InterDisplay-ExtraBold.otf", 50)
+f_opt = tfont("Inter-Bold.otf", 46)
+TXT = dict(breaking=("ब्रेकिंग न्यूज़" if HI else "BREAKING NEWS"), sub=(f"आज की {N} बड़ी ख़बरें" if HI else f"Today's {N} big stories"),
+           quiz=("आज का सवाल" if HI else "TODAY'S QUESTION"), cta=("जवाब कमेंट में दें" if HI else "Answer in the comments"),
+           src=("स्रोत: " if HI else "Source: "))
+
+def shot_at(sc, t):
+    cur = sc["shots"][0][1]; start = 0.0
+    for a_, s_ in sc["shots"]:
+        if t >= a_: cur, start = s_, a_
+    return cur, t - start, start
+
+def wall_content(im, d, t, gt, st, sc, idx, ms, color):
+    x, y, w, h = WALL
+    panel = Image.fromarray(ms.render(t)); im.paste(panel, (x, y), PMASK)
+    d.rounded_rectangle([x, y, x + w, y + h], radius=26, outline=color + (200,), width=4)
+    tg = st["tag"]; tw = f_lt_tag.getlength(tg) + 40
+    d.rounded_rectangle([x + 24, y + 24, x + 24 + tw, y + 80], radius=28, fill=color)
+    d.text((x + 44, y + (31 if HI else 35)), tg, font=f_lt_tag, fill=NAVY)
+    if st.get("source"):
+        sv = TXT["src"] + st["source"]; sw = f_lab.getlength(sv) + 36
+        d.rounded_rectangle([x + w - 24 - sw, y + h - 70, x + w - 24, y + h - 24], radius=23, fill=(6, 10, 28, 215))
+        d.text((x + w - 24 - sw + 18, y + h - (66 if HI else 63)), sv, font=f_lab, fill=(220, 226, 240))
+
+def studio_wide(t, gt, st, sc, idx, ms, color, mouth):
+    im = STUDIO.copy(); d = ImageDraw.Draw(im, "RGBA")
+    if st:
+        wall_content(im, d, t, gt, st, sc, idx, ms, color)
+    else:
+        x, y, w, h = WALL
+        d.rounded_rectangle([x, y, x + w, y + h], radius=26, fill=(10, 18, 52), outline=(80, 140, 255, 160), width=4)
+        for j, c in enumerate([SAFFRON, WHITE, (19, 136, 8)]):
+            d.rectangle([x + 230 + j * 190, y + 120, x + 400 + j * 190, y + 140], fill=c)
+        pulse = 1 + 0.02 * np.sin(gt * 3)
+        txt = "THE DAILY BRIEF"; fbs = font("InterDisplay-Black.otf", int(104 * pulse))
+        d.text((x + (w - fbs.getlength(txt)) / 2, y + 180), txt, font=fbs, fill=WHITE)
+        sub = cfg["date_long"] if sc["name"] == "intro" else UI["bye"]
+        d.text((x + (w - f_lt.getlength(sub)) / 2, y + 330), sub, font=f_lt, fill=SAFFRON)
+        if sc["name"] == "outro":
+            fl = f"{UI['follow']} {HANDLE}"; fw = f_lt_tag.getlength(fl) + 60
+            d.rounded_rectangle([x + (w - fw) / 2, y + 420, x + (w + fw) / 2, y + 486], radius=33, fill=WHITE)
+            d.text((x + (w - fw) / 2 + 30, y + 434), fl, font=f_lt_tag, fill=NAVY)
+    talk = 1.0 if mouth > 0.15 else 0.3
+    turn = np.sin(gt * 0.9) * 0.8
+    draw_anchor(im, gt, mouth, talk, blink_at(gt), turn)
+    im.paste(DESK, (0, DESK_Y), DESK)
+    return im
+
+def close_up(im, k):
+    z = 1.62 + 0.1 * k
+    cw, ch = W / z, H / z; cx, cy = 540, 1020
+    box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
+    return im.crop(box).resize((W, H), Image.BILINEAR)
+
+def lower_third(d, t, st, idx, color, lt_lines, lt_h):
+    e = ease((t - 0.2) / 0.4)
+    ly = 1400; lh = max(lt_h, 56) + 52
+    lx = int(-W * (1 - e))
+    d.rectangle([lx, ly, lx + W, ly + 46], fill=color)
+    d.text((lx + 40, ly + (3 if HI else 7)), (UI["breaking"] if idx == 0 else "") + st["tag"], font=f_lt_tag, fill=NAVY)
+    d.rectangle([lx, ly + 46, lx + W, ly + 46 + lh - 40], fill=(8, 12, 32, 235))
+    for ww, wx, wy in lt_lines:
+        d.text((lx + 40 + wx, ly + 56 + wy), ww, font=f_lt, fill=WHITE)
+
+def stat_value(stt, t_since):
+    val = stt["value"]; m = re.match(r"^([^\d]*)([\d.,]+)(.*)$", val)
+    if m:
+        num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
+        val = f"{m.group(1)}{num * min(1, max(0, t_since) / 0.8):.{dec}f}{m.group(3)}"
+    return val
 
 def render_scene(sc):
     n = int(round(sc["dur"] * FPS)); base = GT[0]
     idx = sc.get("idx"); st = STORIES[idx] if idx is not None else None
     color = (SAFFRON if st["region"] == "india" else TEAL) if st else SAFFRON
-    ms = MapScene(st.get("map") or {"zoom": "world"}, color, (WALL[2], WALL[3]), label_font=(HFONT if HI else None)) if st else None
+    ms = ms_full = None
     if st:
+        spec = st.get("map") or {"zoom": "world"}
+        ms = MapScene(spec, color, (WALL[2], WALL[3]), label_font=(HFONT if HI else None))
+        ms_full = MapScene(spec, color, (FULL[2], FULL[3]), label_font=(HFONT if HI else None))
         lt_lines, lt_h = layout(st["line"], f_lt, 900, 62 if HI else 56)
-        dw, _ = layout(st.get("detail", ""), f_sub, 960, 46)
+    cut_times = [a_ for a_, _ in sc.get("shots", [])][1:]
     def fr(i):
         t = i / FPS; gt = base + t
-        im = STUDIO.copy(); d = ImageDraw.Draw(im, "RGBA")
-        x, y, w, h = WALL
-        # ---- video wall content ----
-        if st:
-            panel = Image.fromarray(ms.render(t))
-            im.paste(panel, (x, y), PMASK)
-            d.rounded_rectangle([x, y, x + w, y + h], radius=26, outline=color + (200,), width=4)
-            tg = st["tag"]; tw = f_lt_tag.getlength(tg) + 40
-            d.rounded_rectangle([x + 24, y + 24, x + 24 + tw, y + 80], radius=28, fill=color)
-            d.text((x + 44, y + (31 if HI else 35)), tg, font=f_lt_tag, fill=NAVY)
-            cnt = f"{idx + 1}/{N}"; d.rounded_rectangle([x + w - 110, y + 24, x + w - 24, y + 80], radius=28, fill=(6, 10, 28, 210))
-            d.text((x + w - 92, y + 35), cnt, font=f_lt_tag, fill=WHITE)
-            stt = st.get("stat")
-            if stt:
-                es = ease((t - sc["reveal"]) / 0.25)
-                if es > 0:
-                    val = stt["value"]; m = re.match(r"^([^\d]*)([\d.,]+)(.*)$", val)
-                    if m:
-                        num = float(m.group(2).replace(",", "")); dec = len(m.group(2).split(".")[1]) if "." in m.group(2) else 0
-                        val = f"{m.group(1)}{num * min(1, (t - sc['reveal']) / 0.8):.{dec}f}{m.group(3)}"
-                    bw = f_stat.getlength(val) + 70 + min(420, f_lab.getlength(stt["label"]) + 20)
-                    bx, by = x + 24, y + h - 24 - 130 + int(30 * (1 - es))
-                    d.rounded_rectangle([bx, by, bx + bw, by + 130], radius=22, fill=(6, 10, 28, int(225 * es)), outline=color + (int(255 * es),), width=3)
-                    d.text((bx + 26, by + 18), val, font=f_stat, fill=color + (int(255 * es),))
-                    lx = bx + 26 + f_stat.getlength(val) + 22
-                    lw_, lh_ = layout(stt["label"], f_lab, 400, 34)
-                    for ww, wx, wy in lw_:
-                        d.text((lx + wx, by + (130 - lh_) // 2 + wy), ww, font=f_lab, fill=(230, 235, 245, int(255 * es)))
-        else:  # intro / outro wall: big logo
-            d.rounded_rectangle([x, y, x + w, y + h], radius=26, fill=(10, 18, 52), outline=(80, 140, 255, 160), width=4)
-            fb = font("InterDisplay-Black.otf", 104)
-            for j, c in enumerate([SAFFRON, WHITE, (19, 136, 8)]):
-                d.rectangle([x + 230 + j * 190, y + 120, x + 400 + j * 190, y + 140], fill=c)
-            pulse = 1 + 0.02 * np.sin(gt * 3)
-            txt = "THE DAILY BRIEF"; fbs = font("InterDisplay-Black.otf", int(104 * pulse))
-            d.text((x + (w - fbs.getlength(txt)) / 2, y + 180), txt, font=fbs, fill=WHITE)
-            sub = cfg["date_long"] if sc["name"] == "intro" else UI["bye"]
-            d.text((x + (w - f_lt.getlength(sub)) / 2, y + 330), sub, font=f_lt, fill=SAFFRON)
-            if sc["name"] == "outro":
-                fl = f"{UI['follow']} {HANDLE}"; fw = f_lt_tag.getlength(fl) + 60
-                d.rounded_rectangle([x + (w - fw) / 2, y + 420, x + (w + fw) / 2, y + 486], radius=33, fill=WHITE)
-                d.text((x + (w - fw) / 2 + 30, y + 434), fl, font=f_lt_tag, fill=NAVY)
-        # ---- anchor + desk ----
         k = min(i, len(sc["env"]) - 1); mouth = float(sc["env"][k])
-        talk = 1.0 if mouth > 0.15 else 0.3
-        turn = np.sin(gt * 0.9) * 0.8 + (-1.2 if st and t < 0.6 else 0)
-        draw_anchor(im, gt, mouth, talk, blink_at(gt), turn)
-        im.paste(DESK, (0, DESK_Y), DESK)
-        # ---- lower third ----
         if st:
-            e = ease((t - 0.2) / 0.4)
-            ly = 1400; lh = max(lt_h, 56) + 52
-            lx = int(-W * (1 - e))
-            d.rectangle([lx, ly, lx + W, ly + 46], fill=color)
-            d.text((lx + 40, ly + (3 if HI else 7)), (UI["breaking"] if idx == 0 else "") + st["tag"], font=f_lt_tag, fill=NAVY)
-            d.rectangle([lx, ly + 46, lx + W, ly + 46 + lh - 40], fill=(8, 12, 32, 235))
-            for ww, wx, wy in lt_lines:
-                d.text((lx + 40 + wx, ly + 56 + wy), ww, font=f_lt, fill=WHITE)
-            # live subtitle of the explanation (inside the wall's lower area)
-            if dw and t > sc["det_start"] and not (st.get("stat") and t > sc["reveal"] - 0.05):
-                pass
-        chrome(im, d, gt, color)
-        # wipe between stories
-        if st and i < 9:
-            wx_ = int(W * 1.2 * ease(i / 9)) - 200
-            d.rectangle([wx_, 0, wx_ + 200, H], fill=color + (int(220 * (1 - i / 9)),))
+            shot, ts, s0 = shot_at(sc, t)
+            if shot in ("wide", "close"):
+                im = studio_wide(t, gt, st, sc, idx, ms, color, mouth)
+                if shot == "close":
+                    dur_s = next((a_ for a_ in cut_times if a_ > s0), sc["dur"]) - s0
+                    im = close_up(im, min(1, ts / max(dur_s, 0.1)))
+                d = ImageDraw.Draw(im, "RGBA")
+            elif shot == "map":
+                im = BLUR.copy(); d = ImageDraw.Draw(im, "RGBA")
+                x, y, w, h = FULL
+                im.paste(Image.fromarray(ms_full.render(t)), (x, y), FMASK)
+                d.rounded_rectangle([x, y, x + w, y + h], radius=30, outline=color + (220,), width=4)
+                tg = st["tag"]; tw = f_lt_tag.getlength(tg) + 40
+                d.rounded_rectangle([x + 24, y + 24, x + 24 + tw, y + 80], radius=28, fill=color)
+                d.text((x + 44, y + (31 if HI else 35)), tg, font=f_lt_tag, fill=NAVY)
+                num = f"#{idx + 1}"; e = ease(t / 0.25); fn = font("InterDisplay-Black.otf", int(120 * (1.6 - 0.6 * e)))
+                d.text((x + w - 40 - fn.getlength(num), y + 20), num, font=fn, fill=WHITE + (int(255 * e),))
+                d.text((x + w - 40 - f_lt_tag.getlength(f"/ {N}"), y + 20 + int(130 * (1.6 - 0.6 * e))), f"/ {N}", font=f_lt_tag, fill=GREY)
+                pt = st.get("punch")
+                if pt:
+                    pe = ease((t - 0.3) / 0.22); sc_ = 1.8 - 0.8 * pe
+                    if pe > 0:
+                        fp = tfont("InterDisplay-Black.otf", int(92 * sc_))
+                        lines = layout(pt, fp, 940, int(110 * sc_))[0]
+                        tw_ = max(fp.getlength(" ".join(ww for ww, _, yy in lines if yy == l)) for l in {yy for _, _, yy in lines})
+                        nl = len({yy for _, _, yy in lines}); bh = int(110 * sc_) * nl + 40
+                        shake = int(10 * (1 - pe) * np.sin(t * 90)) if pe < 1 else 0
+                        bx = (W - tw_) / 2 + shake; by = y + h - bh - 140
+                        d.rounded_rectangle([bx - 30, by - 10, bx + tw_ + 30, by + bh - 20], radius=24, fill=(6, 10, 26, int(200 * pe)))
+                        for ww, wx, wy in lines:
+                            row_w = fp.getlength(" ".join(w2 for w2, _, y2 in lines if y2 == wy))
+                            d.text(((W - row_w) / 2 + wx + shake, by + wy), ww, font=fp, fill=WHITE + (int(255 * pe),))
+                        d.rectangle([bx - 30, by + bh - 26, bx - 30 + int((tw_ + 60) * pe), by + bh - 18], fill=color)
+                if st.get("source"):
+                    sv = TXT["src"] + st["source"]; sw = f_lab.getlength(sv) + 36
+                    d.rounded_rectangle([x + 24, y + h - 70, x + 24 + sw, y + h - 24], radius=23, fill=(6, 10, 28, 215))
+                    d.text((x + 42, y + h - (66 if HI else 63)), sv, font=f_lab, fill=(220, 226, 240))
+            else:  # stat
+                im = BLUR.copy(); d = ImageDraw.Draw(im, "RGBA")
+                stt = st["stat"]; val = stat_value(stt, ts)
+                e = ease(ts / 0.25); scl = 1.4 - 0.4 * e + 0.05 * np.sin(min(1, ts / 0.4) * np.pi)
+                cy = 760
+                for r_k in range(3):
+                    ph = (ts * 1.2 + r_k / 3) % 1.0; rr = int(260 + 320 * ph)
+                    d.ellipse([W / 2 - rr, cy - rr, W / 2 + rr, cy + rr], outline=color + (int(150 * (1 - ph)),), width=6)
+                fb = font("InterDisplay-Black.otf", int(min(250, 250 * 900 / max(1, f_big.getlength(stt["value"]))) * scl))
+                d.text((W / 2 - fb.getlength(val) / 2, cy - fb.size * 0.62), val, font=fb, fill=color)
+                ll, lh_ = layout(stt["label"], f_lt, 860, 62 if HI else 58)
+                for ww, wx, wy in ll:
+                    row_w = f_lt.getlength(" ".join(w2 for w2, _, y2 in ll if y2 == wy))
+                    d.text(((W - row_w) / 2 + wx, cy + 200 + wy), ww, font=f_lt, fill=WHITE + (int(255 * e),))
+            lower_third(d, t, st, idx, color, lt_lines, lt_h)
+            chrome(im, d, gt, color)
+            if i < 9:
+                wx_ = int(W * 1.2 * ease(i / 9)) - 200
+                d.rectangle([wx_, 0, wx_ + 200, H], fill=color + (int(220 * (1 - i / 9)),))
+            for ct in cut_times:
+                if 0 <= t - ct < 0.1:
+                    d.rectangle([0, 0, W, H], fill=(255, 255, 255, int(110 * (1 - (t - ct) / 0.1))))
+        elif sc["name"] == "quiz":
+            im = BLUR.copy(); d = ImageDraw.Draw(im, "RGBA")
+            e = ease(t / 0.3)
+            d.rounded_rectangle([40, 240, 1040, 1520], radius=36, fill=(8, 14, 40, 235), outline=SAFFRON + (230,), width=4)
+            qs = 1 + 0.08 * np.sin(gt * 5)
+            fq = tfont("InterDisplay-Black.otf", int(72 * (1.5 - 0.5 * e)))
+            d.text((W / 2 - fq.getlength(TXT["quiz"]) / 2, 262), TXT["quiz"], font=fq, fill=SAFFRON)
+            r_ = int(42 * qs); d.ellipse([W / 2 - r_, 440 - r_, W / 2 + r_, 440 + r_], fill=SAFFRON)
+            d.text((W / 2 - font("InterDisplay-Black.otf", 64).getlength("?") / 2, 400), "?", font=font("InterDisplay-Black.otf", 64), fill=NAVY)
+            ql, qh = layout(QZ["q"], f_quiz_q, 880, 66 if HI else 62)
+            for ww, wx, wy in ql:
+                d.text((100 + wx, 510 + wy), ww, font=f_quiz_q, fill=WHITE)
+            oy = 510 + qh + 36
+            for k_, op in enumerate(QZ["options"]):
+                pe = ease((t - 0.9 - k_ * 0.45) / 0.2)
+                if pe <= 0: continue
+                yy = oy + k_ * 120; xx = 100 + int(60 * (1 - pe))
+                d.rounded_rectangle([xx, yy, xx + 880, yy + 96], radius=48, fill=(20, 30, 70, int(255 * pe)), outline=TEAL + (int(255 * pe),), width=3)
+                d.ellipse([xx + 14, yy + 14, xx + 82, yy + 82], fill=TEAL + (int(255 * pe),))
+                lab = "ABCD"[k_]; fl_ = font("InterDisplay-Black.otf", 44)
+                d.text((xx + 48 - fl_.getlength(lab) / 2, yy + 20), lab, font=fl_, fill=NAVY)
+                d.text((xx + 110, yy + (18 if HI else 22)), op, font=f_opt, fill=WHITE + (int(255 * pe),))
+            cd = t - (sc["q_voice"] + 0.4)
+            if cd >= 0:
+                left = max(0, 5 - int(cd)); frac = 1 - (cd % 1.0) if left > 0 else 0
+                cx_, cy_ = W / 2, min(1320, oy + len(QZ["options"]) * 120 + 80)
+                d.ellipse([cx_ - 70, cy_ - 70, cx_ + 70, cy_ + 70], outline=(60, 70, 110), width=10)
+                d.arc([cx_ - 70, cy_ - 70, cx_ + 70, cy_ + 70], -90, -90 + 360 * frac, fill=RED, width=10)
+                fc = font("InterDisplay-Black.otf", 72); tx = str(left)
+                d.text((cx_ - fc.getlength(tx) / 2, cy_ - 46), tx, font=fc, fill=WHITE)
+            ce = ease((t - sc["q_voice"]) / 0.3)
+            if ce > 0:
+                fc2 = tfont("Inter-Bold.otf", 46); cw_ = fc2.getlength(TXT["cta"]) + 120
+                d.rounded_rectangle([W / 2 - cw_ / 2, 1410, W / 2 + cw_ / 2, 1500], radius=45, fill=WHITE + (int(255 * ce),))
+                d.text((W / 2 - cw_ / 2 + 40, 1422 if HI else 1428), TXT["cta"], font=fc2, fill=NAVY)
+                ax = W / 2 + cw_ / 2 - 60; ay = 1440 + 6 * np.sin(gt * 8)
+                d.polygon([(ax - 16, ay), (ax + 16, ay), (ax, ay + 22)], fill=RED)
+            chrome(im, d, gt, SAFFRON)
+        else:  # intro / outro
+            if sc["name"] == "intro" and 1.1 <= t < 3.0:
+                im = Image.new("RGB", (W, H), (120, 0, 12)); d = ImageDraw.Draw(im, "RGBA")
+                off = int((t * 400) % 160)
+                for k_ in range(-2, 16):
+                    x0 = k_ * 160 - off
+                    d.polygon([(x0, 0), (x0 + 80, 0), (x0 + 80 - 500, H), (x0 - 500, H)], fill=(200, 10, 30, 90))
+                if int(t * 6) % 2 == 0:
+                    d.rectangle([0, 0, W, H], fill=(255, 30, 50, 40))
+                e = ease((t - 1.1) / 0.25); scl = 2.4 - 1.4 * e
+                shake = int(14 * (1 - e) * np.sin(t * 80))
+                fb = tfont("InterDisplay-Black.otf", int(118 * scl))
+                tb = TXT["breaking"]
+                d.rectangle([0, 820, W, 1080], fill=(10, 10, 16, int(230 * e)))
+                d.text((W / 2 - fb.getlength(tb) / 2 + shake, 860 - (scl - 1) * 50), tb, font=fb, fill=WHITE)
+                fs_ = tfont("Inter-Bold.otf", 52)
+                se = ease((t - 1.6) / 0.3)
+                d.text((W / 2 - fs_.getlength(TXT["sub"]) / 2, 1110), TXT["sub"], font=fs_, fill=(255, 220, 220, int(255 * se)))
+                chrome(im, d, gt, RED)
+            else:
+                im = studio_wide(t, gt, None, sc, None, None, SAFFRON, mouth); d = ImageDraw.Draw(im, "RGBA")
+                chrome(im, d, gt, SAFFRON)
+                if sc["name"] == "intro" and 3.0 <= t < 3.1:
+                    d.rectangle([0, 0, W, H], fill=(255, 255, 255, 120))
         im = finish(im)
         if sc["name"] == "intro": im = tv_fx(im, "on", t / 1.1)
         if sc["name"] == "outro": im = tv_fx(im, "off", (t - (sc["dur"] - 1.2)) / 1.1)
         return im
     if STILLS:
-        for fr_t in (0.5, sc["dur"] * 0.75):
-            fr(int(fr_t * FPS)).save(f"still_{sc['name']}_{int(fr_t * 10)}.png")
+        pts = [0.6, 1.0, 2.0] if sc["name"] == "intro" else ([a_ + 0.6 for a_, _ in sc.get("shots", [])] if st else [sc["dur"] * 0.8])
+        for fr_t in pts:
+            if fr_t < sc["dur"]:
+                fr(int(fr_t * FPS)).save(f"still_{sc['name']}_{int(fr_t * 10)}.png")
     else:
         encode(sc["name"], fr, n)
     GT[0] += sc["dur"]
@@ -613,10 +826,38 @@ open("v.txt", "w").write("".join(f"file '{n}.mp4'\n" for n in names))
 open("a.txt", "w").write("".join(f"file '{n}.wav'\n" for n in names))
 subprocess.run("ffmpeg -y -loglevel error -f concat -safe 0 -i v.txt -c copy video.mp4", shell=True, check=True)
 subprocess.run("ffmpeg -y -loglevel error -f concat -safe 0 -i a.txt -c copy voice.wav", shell=True, check=True)
-subprocess.run(["python3", os.path.join(HERE, "music.py"), str(TOTAL + 0.5), "music.wav"], check=True)
+def news_music(dur, path):
+    sr = 44100; Nn = int(dur * sr); t = np.arange(Nn) / sr; mix = np.zeros(Nn)
+    bpm = 118; beat = 60 / bpm; bar = 4 * beat
+    def note(m): return 440 * 2 ** ((m - 69) / 12)
+    prog = [[45, 52, 57], [41, 48, 53], [43, 50, 55], [40, 47, 52]]   # Am F G Em
+    for i_, ch in enumerate(prog * 60):
+        s0 = int(i_ * bar * sr)
+        if s0 >= Nn: break
+        e0 = min(Nn, s0 + int(bar * sr)); tt = np.arange(e0 - s0) / sr
+        for m in ch:
+            mix[s0:e0] += 0.045 * np.sin(2 * np.pi * note(m) * tt) * np.minimum(1, tt / 0.3)
+        for b_ in range(8):  # driving 8th-note bass
+            bs = s0 + int(b_ * beat / 2 * sr); be = min(Nn, bs + int(beat / 2 * sr * 0.8))
+            if bs >= Nn: break
+            bt = np.arange(be - bs) / sr
+            mix[bs:be] += 0.11 * np.sign(np.sin(2 * np.pi * note(ch[0] - 12) * bt)) * np.exp(-bt * 7)
+    k_ = 0
+    while True:  # ticking hats + kick
+        s0 = int(k_ * beat / 4 * sr)
+        if s0 >= Nn: break
+        e0 = min(Nn, s0 + int(0.03 * sr)); mix[s0:e0] += 0.04 * np.random.standard_normal(e0 - s0) * np.exp(-np.arange(e0 - s0) / sr * 150)
+        if k_ % 4 == 0:
+            e1 = min(Nn, s0 + int(0.25 * sr)); tt = np.arange(e1 - s0) / sr
+            mix[s0:e1] += 0.25 * np.exp(-tt * 18) * np.sin(2 * np.pi * (48 + 80 * np.exp(-tt * 30)) * tt)
+        k_ += 1
+    mix /= np.abs(mix).max() + 1e-9
+    fade = np.ones(Nn); fade[:int(0.5 * sr)] = np.linspace(0, 1, int(0.5 * sr)); fade[-int(2 * sr):] = np.linspace(1, 0, int(2 * sr))
+    sf.write(path, (mix * fade * 0.8).astype(np.float32), sr)
+news_music(TOTAL + 0.5, "music.wav")
 subprocess.run(
     'ffmpeg -y -loglevel error -i voice.wav -i music.wav -filter_complex '
-    '"[0:a]aresample=44100,volume=1.6,asplit=2[v][sc];[1:a]volume=0.26[m];'
+    '"[0:a]aresample=44100,volume=1.6,asplit=2[v][sc];[1:a]volume=0.30[m];'
     '[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[md];'
     '[v][md]amix=inputs=2:duration=first:normalize=0,afade=t=out:st=%.2f:d=1.0,alimiter=limit=0.95[a]" '
     '-map "[a]" -c:a pcm_s16le mixed.wav' % (TOTAL - 1.0), shell=True, check=True)
