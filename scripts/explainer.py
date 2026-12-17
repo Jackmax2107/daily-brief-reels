@@ -51,8 +51,8 @@ def tts(text):
 segs = [("hook", None, cfg["hook"]["spoken"]), ("title", None, cfg["title_spoken"])]
 for i, st in enumerate(cfg["steps"]):
     segs.append(("step", i, st["spoken"]))
-segs.append(("why", None, cfg["why"]["spoken"]))
-segs.append(("quiz", None, cfg["quiz"]["spoken"]))
+if cfg.get("why"): segs.append(("why", None, cfg["why"]["spoken"]))   # optional (quick-news reels skip it)
+if cfg.get("quiz"): segs.append(("quiz", None, cfg["quiz"]["spoken"]))
 segs.append(("outro", None, cfg["outro"]["spoken"]))
 audio = []; T = []; t = 0.3
 for kind, p, sp in segs:
