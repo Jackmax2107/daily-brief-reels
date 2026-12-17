@@ -166,6 +166,7 @@ def tts(text):
 
 # timeline of segments: (kind, payload, spoken)
 segs = [("hook", None, cfg["hook"]["spoken"])]
+if cfg.get("intro"): segs.append(("intro", None, cfg["intro"].get("spoken", "")))   # branded channel intro (after the 1-second hook)
 if cfg.get("prev_answer"): segs.append(("answer", None, cfg["prev_answer"]["spoken"]))   # answer to the previous reel's quiz
 segs.append(("title", None, cfg["title_spoken"]))
 for i, st in enumerate(cfg["steps"]):
@@ -173,6 +174,7 @@ for i, st in enumerate(cfg["steps"]):
 if cfg.get("why"): segs.append(("why", None, cfg["why"]["spoken"]))   # optional (quick-news reels skip it)
 if cfg.get("quiz"): segs.append(("quiz", None, cfg["quiz"]["spoken"]))
 segs.append(("outro", None, cfg["outro"]["spoken"]))
+if cfg.get("end"): segs.append(("end", None, cfg["end"].get("spoken", "")))         # sign-off card
 _spoken_idx = [i for i, (_, _, sp) in enumerate(segs) if sp.strip()]       # empty "spoken" = silent section
 _gp = gemini_script([segs[i][2] for i in _spoken_idx]) if VOICE == "gemini" else None
 GEM_PARTS = None
@@ -184,8 +186,8 @@ if VOICE == "gemini" and GEM_PARTS is None:
 print("voice used:", VOICE, flush=True)
 audio = []; T = []; t = 0.3
 for si, (kind, p, sp) in enumerate(segs):
-    a = GEM_PARTS[si] if GEM_PARTS else (tts(sp) if sp.strip() else np.zeros(int(0.15 * SR), np.float32)); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
-    extra = 6.0 if kind == "quiz" else ((2.2 if cfg["outro"].get("next") else 1.2) if kind == "outro" else 0)
+    a = GEM_PARTS[si] if GEM_PARTS else (tts(sp) if sp.strip() else np.zeros(int(0.15 * SR), np.float32)); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3, "intro": 0.25, "end": 0.5}[kind]
+    extra = 6.0 if kind == "quiz" else 1.0 if kind == "end" else 0.4 if kind == "intro" else ((2.2 if cfg["outro"].get("next") else 1.2) if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
 TOTAL = round(t * FPS) / FPS
@@ -208,7 +210,8 @@ def place(clip, at):
     i0 = int(at * SR); m = min(len(clip), len(voice) - i0)
     if m > 0: voice[i0:i0 + m] += clip[:m]
 for s in T:
-    if s["kind"] in ("title", "why", "quiz", "outro"): place(whoosh(), max(0, s["start"] - 0.2))
+    if s["kind"] in ("title", "why", "quiz", "outro", "intro", "end"): place(whoosh(), max(0, s["start"] - 0.2))
+    if s["kind"] == "intro": place(pop(0.3), s["start"] + 0.35)
     if s["kind"] == "step": place(pop(), s["start"])
     if s["kind"] == "answer": place(pop(), s["start"] + 0.5)
     if s["kind"] == "quiz":
@@ -380,6 +383,41 @@ def frame(i):
             d.text((W / 2 - cw / 2 + 40, cy + 112), cta, font=fc2, fill=BG)
             ax = W / 2 + cw / 2 - 48; ay = cy + 136 + 5 * np.sin(t * 8)
             d.polygon([(ax - 14, ay), (ax + 14, ay), (ax, ay + 20)], fill=ORANGE)
+    elif k == "intro":                           # branded channel sting
+        tt = t - s["start"]; e = ease(tt / 0.45); sc = 1.35 - 0.35 * e
+        it = cfg["intro"]
+        bw = int(110 * ease(tt / 0.6))
+        for j, c in enumerate([ORANGE, WHITE, (19, 136, 8)]):
+            cx = W / 2 + (j - 1) * 130
+            d.rectangle([cx - bw / 2, 700, cx + bw / 2, 714], fill=c)
+        fb = inter("InterDisplay-Black.otf", int(112 * sc))
+        d.text(((W - fb.getlength("THE DAILY BRIEF")) / 2, 760 - (sc - 1) * 80), "THE DAILY BRIEF", font=fb, fill=WHITE + (int(255 * e),))
+        le = ease((tt - 0.35) / 0.4)
+        if le > 0:
+            ln = it.get("line", ""); fl_ = hf(50)
+            d.text(((W - fl_.getlength(ln)) / 2, 920 + int(20 * (1 - le))), ln, font=fl_, fill=ORANGE + (int(255 * le),))
+        live = "LIVE"; fL = inter("Inter-Bold.otf", 34); lw = fL.getlength(live) + 70
+        blink = 255 if int(t * 2) % 2 == 0 else 120
+        d.rounded_rectangle([W / 2 - lw / 2, 560, W / 2 + lw / 2, 616], radius=28, fill=(220, 40, 50, int(255 * e)))
+        d.ellipse([W / 2 - lw / 2 + 20, 580, W / 2 - lw / 2 + 36, 596], fill=(255, 255, 255, blink))
+        d.text((W / 2 - lw / 2 + 48, 568), live, font=fL, fill=WHITE + (int(255 * e),))
+        dt = cfg.get("date_label", ""); fd = inter("Inter-Bold.otf", 34)
+        d.text(((W - fd.getlength(dt)) / 2, 1020), dt, font=fd, fill=GREY + (int(255 * le),) if le > 0 else GREY + (0,))
+    elif k == "end":                             # sign-off card
+        tt = t - s["start"]; e = ease(tt / 0.4); en = cfg["end"]
+        for j, c in enumerate([ORANGE, WHITE, (19, 136, 8)]):
+            d.rectangle([W / 2 - 150 + j * 104, 620, W / 2 - 60 + j * 104, 632], fill=c + (int(255 * e),))
+        big = en.get("line", "मिलते हैं कल!"); fbg = hf(96)
+        d.text(((W - fbg.getlength(big)) / 2, 680 + int(30 * (1 - e))), big, font=fbg, fill=ORANGE + (int(255 * e),))
+        fb = inter("InterDisplay-Black.otf", 70)
+        d.text(((W - fb.getlength("THE DAILY BRIEF")) / 2, 860), "THE DAILY BRIEF", font=fb, fill=WHITE + (int(255 * e),))
+        sub = en.get("sub", ""); 
+        if sub:
+            fs_ = hf(42, 600); d.text(((W - fs_.getlength(sub)) / 2, 980), sub, font=fs_, fill=(200, 210, 230, int(255 * e)))
+        fd = hf(40, 600); hl = HANDLE
+        d.text(((W - fd.getlength(hl)) / 2, 1060), hl, font=fd, fill=GREY + (int(255 * e),))
+        if TOTAL - t < 0.7:
+            d.rectangle([0, 0, W, H], fill=(0, 0, 0, int(255 * (1 - (TOTAL - t) / 0.7))))
     else:  # outro
         tt = t - s["start"]; e = ease(tt / 0.4); o = cfg["outro"]
         fb = inter("InterDisplay-Black.otf", 92)
