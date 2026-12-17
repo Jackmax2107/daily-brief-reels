@@ -112,8 +112,15 @@ def gemini_segments(texts):
                         print("gemini", model, repr(e)[:120], flush=True); time.sleep(10)
                 if got is not None: break
             if got is None: break                            # this model can't finish the reel -> next model
-            # a section far longer than its text means the instructions were read aloud -> reject the model
-            if len(got) > SR * (2.5 + 0.16 * len(text)): print("gemini", model, "section too long, skipping model", flush=True); got = None; break
+            # a section much longer than its text usually means a line was read twice (or the instructions were read
+            # aloud): retry the section a couple of times before giving up on the model
+            lim = SR * (1.5 + 0.1 * len(text))
+            for _retry in range(3):
+                if len(got) <= lim: break
+                print("gemini", model, "section too long (%.1fs), retrying" % (len(got) / SR), flush=True)
+                try: got = _trim(_gemini_call(model, text, [k for k in GKEYS if (model, k) not in dead][0]))
+                except Exception as e: print("gemini retry failed", repr(e)[:80], flush=True); break
+            if len(got) > lim: print("gemini", model, "section still too long, skipping model", flush=True); got = None; break
             np.save(cp, got); parts.append(got)
         if len(parts) == len(texts): print("gemini ok (per section):", model, flush=True); return parts
     return None
