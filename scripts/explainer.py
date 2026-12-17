@@ -114,7 +114,7 @@ def gemini_segments(texts):
             if got is None: break                            # this model can't finish the reel -> next model
             # a section much longer than its text usually means a line was read twice (or the instructions were read
             # aloud): retry the section a couple of times before giving up on the model
-            lim = SR * (1.5 + 0.1 * len(text))
+            lim = SR * (1.2 + 0.085 * len(text))   # ~12+ chars/s of Hindi speech; a line read twice blows past this
             for _retry in range(3):
                 if len(got) <= lim: break
                 print("gemini", model, "section too long (%.1fs), retrying" % (len(got) / SR), flush=True)

@@ -1,0 +1,74 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-17-news-v13.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "17 DEC 2026",
+ "series": "QUICK NEWS  |  17 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "100%",
+  "full": "India अब ये magnet ख़ुद बनाएगा!",
+  "spoken": "इंडिया ये मैग्नेट सौ परसेंट बाहर से मंगाता था! अब ख़ुद बनाएगा!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Rare Earth Magnet",
+   "sub": "Hyderabad में India का पहला plant शुरू",
+   "color": "orange",
+   "spoken": "हैदराबाद में पहला रेयर अर्थ मैग्नेट प्लांट शुरू, ई वी और विंड टर्बाइन्स के लिए!"
+  },
+  {
+   "head": "India–Belgium",
+   "sub": "रिश्ते अब Strategic Partnership",
+   "color": "blue",
+   "spoken": "इंडिया और बेल्जियम अब स्ट्रैटेजिक पार्टनर्स!"
+  },
+  {
+   "head": "EU: Petrol कारें",
+   "sub": "2035 ban हटाने पर Parliament का वोट",
+   "color": "green",
+   "spoken": "यूरोप में पेट्रोल डीज़ल कारों पर दो हज़ार पैंतीस का बैन हट सकता है!"
+  },
+  {
+   "head": "India–Qatar",
+   "sub": "Investment Agreement पर बातचीत पूरी",
+   "color": "pink",
+   "spoken": "इंडिया और क़तर ने, इन्वेस्टमेंट एग्रीमेंट पर बातचीत पूरी कर ली!"
+  },
+  {
+   "head": "China का CO2",
+   "sub": "2026 में 0.9% घटने का अनुमान",
+   "color": "blue",
+   "spoken": "चीन का कार्बन एमिशन, इस साल घटने का अनुमान है!"
+  }
+ ],
+ "quiz": {
+  "q": "ECB (European Central Bank) कौन सी currency संभालता है?",
+  "options": [
+   "Dollar",
+   "Euro",
+   "Pound",
+   "Yen"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ }
+}
