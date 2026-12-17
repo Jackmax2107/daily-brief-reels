@@ -133,7 +133,7 @@ print("voice used:", VOICE, flush=True)
 audio = []; T = []; t = 0.3
 for si, (kind, p, sp) in enumerate(segs):
     a = GEM_PARTS[si] if GEM_PARTS else tts(sp); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
-    extra = 6.0 if kind == "quiz" else (1.2 if kind == "outro" else 0)
+    extra = 6.0 if kind == "quiz" else ((2.2 if cfg["outro"].get("next") else 1.2) if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
 TOTAL = round(t * FPS) / FPS
@@ -336,6 +336,19 @@ def frame(i):
         fl = f"Follow {HANDLE}"; fw = hf(46).getlength(fl) + 80
         d.rounded_rectangle([W / 2 - fw / 2, 1010, W / 2 + fw / 2, 1100], radius=45, fill=ORANGE + (int(255 * e),))
         d.text((W / 2 - fw / 2 + 40, 1024), fl, font=hf(46), fill=BG + (int(255 * e),))
+        nx = o.get("next")                       # teaser of the next reel
+        if nx:
+            ne = ease((tt - 0.6) / 0.35)
+            if ne > 0:
+                y0 = 1190 + int(40 * (1 - ne)); col = COLS["blue"]
+                tl, th = lay(nx["topic"], hf(54), 820, 66)
+                hgt = 110 + th
+                glow = int(80 + 60 * np.sin(t * 5))
+                d.rounded_rectangle([BOX_X - 8, y0 - 8, BOX_X + BOX_W + 8, y0 + hgt + 8], radius=30, outline=col + (int(glow * ne),), width=6)
+                d.rounded_rectangle([BOX_X, y0, BOX_X + BOX_W, y0 + hgt], radius=26, fill=(16, 22, 48, int(255 * ne)), outline=col + (int(255 * ne),), width=3)
+                lab = nx.get("label", "अगली reel"); fl2 = hf(36, 600)
+                d.text(((W - fl2.getlength(lab)) / 2, y0 + 20), lab, font=fl2, fill=ORANGE + (int(255 * ne),))
+                centered(d, tl, hf(54), y0 + 78, WHITE + (int(255 * ne),), 66)
         if TOTAL - t < 0.6:
             d.rectangle([0, 0, W, H], fill=(0, 0, 0, int(255 * (1 - (TOTAL - t) / 0.6))))
     return im

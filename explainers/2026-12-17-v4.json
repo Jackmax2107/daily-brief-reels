@@ -1,0 +1,73 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-17-v4.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "17 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "hook": {
+  "word": "BTA",
+  "full": "Bilateral Trade Agreement",
+  "spoken": "दोस्तों, इंडिया यू एस ट्रेड डील क्या है? चलिए, सिंपल भाषा में समझते हैं!"
+ },
+ "title": "India–US Trade Deal क्या है?",
+ "title_spoken": "सिर्फ़ चार स्टेप्स में!",
+ "steps": [
+  {
+   "head": "Interim Deal = पहला चरण",
+   "sub": "पूरी Bilateral Trade Agreement से पहले का समझौता",
+   "color": "blue",
+   "spoken": "स्टेप वन! ये एक इंटरिम डील है। यानी पूरी बाइलेटरल ट्रेड एग्रीमेंट से पहले का, पहला चरण।"
+  },
+  {
+   "head": "14 Dec, G20 Miami",
+   "sub": "Modi और Trump की मौजूदगी में sign हुई",
+   "color": "green",
+   "spoken": "स्टेप टू! चौदह दिसंबर को, मियामी के जी ट्वेंटी समिट में, मोदी और ट्रम्प की मौजूदगी में साइन हुई!"
+  },
+  {
+   "head": "Pharma: Tariff-free",
+   "sub": "Generic दवाओं को US में tariff-free entry",
+   "color": "orange",
+   "spoken": "स्टेप थ्री! इंडिया की जेनेरिक दवाओं को अमेरिका में, टैरिफ़ फ़्री एंट्री मिलती रहेगी। ये बहुत बड़ी बात है!"
+  },
+  {
+   "head": "किसान सुरक्षित",
+   "sub": "Dairy, poultry, GM food जैसे sectors बाहर",
+   "color": "pink",
+   "spoken": "और स्टेप फ़ोर! डेयरी, पोल्ट्री और जी एम फ़ूड जैसे सेंसिटिव सेक्टर्स, डील से बाहर रखे गए हैं।"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "लक्ष्य: 2030 तक India–US trade $500 billion",
+   "India का इरादा: 5 साल में $500 billion के US products",
+   "लागू तभी होगी जब final text sign हो और कानूनी प्रक्रिया पूरी हो"
+  ],
+  "spoken": "अब याद रखने वाली बात! लक्ष्य है, दो हज़ार तीस तक, पाँच सौ बिलियन डॉलर का ट्रेड। और ये डील तभी लागू होगी, जब फ़ाइनल टेक्स्ट साइन होगा।"
+ },
+ "quiz": {
+  "q": "India–US interim trade deal किस summit के दौरान sign हुई?",
+  "options": [
+   "G7, Canada",
+   "G20, Miami",
+   "BRICS, Brazil",
+   "QUAD, Tokyo"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! आज का सवाल। ये ट्रेड डील किस समिट के दौरान साइन हुई? जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक बड़ा topic, आसान भाषा में",
+  "spoken": "ऐसे ही रोज़ एक बड़ा टॉपिक, सिंपल भाषा में समझने के लिए, फ़ॉलो कीजिए! कल दोपहर एक बजे, पाँच बड़ी ख़बरें, और इस सवाल का जवाब!",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "5 ख़बरें + इस सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "India की Q2 2026-27 GDP growth कितनी रही?",
+  "answer": "C)  7.9%",
+  "note": "July–September तिमाही, पिछले साल इसी तिमाही में 8.1% थी",
+  "spoken": "पिछले सवाल का जवाब! सही जवाब है, ऑप्शन सी, सात दशमलव नौ परसेंट! आपने सही बताया?"
+ }
+}
