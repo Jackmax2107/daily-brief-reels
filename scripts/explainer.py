@@ -21,29 +21,99 @@ OUT = os.path.abspath(cfg["output"]); HANDLE = cfg.get("handle", "@thedailybrief
 work = sys.argv[1]; os.makedirs(work, exist_ok=True); os.chdir(work)
 STILLS = len(sys.argv) > 3 and sys.argv[3] == "stills"
 
-# ---------------- voice (Piper 'pratham') ----------------
-from piper import PiperVoice, SynthesisConfig
-from scipy.signal import resample_poly
-PV = PiperVoice.load(os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx"),
-                     config_path=os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx") + ".json")
-import re as _re
-def _tts1(text):
+# ---------------- voice ----------------
+# Default: Gemini TTS "Puck" with a native Hindi accent (needs an API key in $GEMINI_API_KEY or ~/.gemini_key).
+# Fallback / cfg "voice": "pratham" -> local Piper Hindi voice.
+import re as _re, hashlib, base64, time, urllib.request, urllib.error
+def _gem_key():
+    k = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not k and os.path.exists(os.path.expanduser("~/.gemini_key")): k = open(os.path.expanduser("~/.gemini_key")).read().strip()
+    return k
+GKEY = _gem_key()
+VOICE = cfg.get("voice", "gemini" if GKEY else "pratham")
+GEM_MODEL = cfg.get("gemini_model", "gemini-3.8-flash-tts"); GEM_VOICE = cfg.get("gemini_voice", "Puck")
+GEM_STYLE = ("Read the Hindi transcript below aloud and speak ONLY the transcript, nothing else. "
+             "Voice: a young, cheerful, energetic Indian news presenter with a native Hindi accent, like a young man from Delhi; "
+             "no foreign or English accent; Hindi pronunciation for every word. Leave a short pause after each sentence, "
+             "and a LONG pause of about two seconds at every blank line between paragraphs.\n\nTRANSCRIPT:\n")
+GEM_MODELS = [GEM_MODEL] + [m for m in ("gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts") if m != GEM_MODEL]
+def _trim(a):
+    nz = np.where(np.abs(a) > 0.01)[0]
+    return a[max(nz[0] - 150, 0): nz[-1] + 600] if len(nz) else a
+def _gemini_call(model, text):
+    body = {"contents": [{"parts": [{"text": GEM_STYLE + text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"languageCode": "hi-IN",
+                                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEM_VOICE}}}}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GKEY})
+    d = json.load(urllib.request.urlopen(req, timeout=300))
+    pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    return np.frombuffer(pcm, np.int16).astype(np.float32) / 32768          # 24 kHz mono
+def _split_on_pauses(a, texts):
+    """Cut one long take into len(texts) parts at the longest pauses; None if it doesn't look right."""
+    n = len(texts); hop = int(0.02 * SR)
+    env = np.sqrt(np.convolve(a[: len(a) // hop * hop].reshape(-1, hop).__pow__(2).mean(1), np.ones(3) / 3, "same"))
+    quiet = env < max(0.006, 0.06 * np.percentile(env, 95))
+    runs = []; i = 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]: j += 1
+            if i > 0 and j < len(quiet) and (j - i) * 0.02 >= 0.45: runs.append((j - i, i, j))
+            i = j
+        else: i += 1
+    if len(runs) < n - 1: return None
+    cuts = sorted(sorted(runs, reverse=True)[: n - 1], key=lambda r: r[1])
+    bounds = [0] + [int((r[1] + r[2]) / 2 * hop) for r in cuts] + [len(a)]
+    parts = [_trim(a[bounds[k]: bounds[k + 1]]) for k in range(n)]
+    # sanity: each part's length should roughly follow its text length
+    rate = sum(len(p) for p in parts) / max(1, sum(len(t) for t in texts))
+    for p_, t_ in zip(parts, texts):
+        exp = len(t_) * rate
+        if not (0.33 * exp <= len(p_) <= 3.0 * exp + SR * 0.8): return None
+    return parts
+def gemini_script(texts):
+    """All segments in ONE request (free tier = 10 requests/day/model). Returns list of arrays or None."""
+    os.makedirs("tts_cache", exist_ok=True)
+    full = "\n\n".join(texts)
+    for model in GEM_MODELS:
+        cp = os.path.join("tts_cache", hashlib.sha1(f"{model}|{GEM_VOICE}|{full}".encode()).hexdigest() + ".npy")
+        for attempt in range(2):                                        # save the 10/day quota: max 2 tries per model
+            try:
+                a = np.load(cp) if os.path.exists(cp) else _gemini_call(model, full)
+                np.save(cp, a)
+                parts = _split_on_pauses(a, texts)
+                if parts: print("gemini ok:", model, flush=True); return parts
+                print("gemini: couldn't split take from", model, "- retrying", flush=True); os.remove(cp); continue
+            except urllib.error.HTTPError as e:
+                body = e.read()[:300]
+                print("gemini", model, e.code, body[:160], flush=True)
+                if e.code in (500, 502, 503, 504): time.sleep(30 * (attempt + 1)); continue
+                break                                                    # 429 (quota) or other -> next model
+            except Exception as e:
+                print("gemini", model, repr(e)[:160], flush=True); time.sleep(15)
+    return None
+
+_PV = None
+def _piper1(text):
+    global _PV
+    from piper import PiperVoice, SynthesisConfig
+    from scipy.signal import resample_poly
+    if _PV is None:
+        m = os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx")
+        _PV = PiperVoice.load(m, config_path=m + ".json")
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        # livelier delivery: a touch faster, more pitch/timing variation
-        PV.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.9, noise_scale=0.85, noise_w_scale=1.0))
+        _PV.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.9, noise_scale=0.85, noise_w_scale=1.0))
     buf.seek(0)
     with wave.open(buf, "rb") as wf:
         sr0 = wf.getframerate(); x = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768
-    a = resample_poly(x, 160, 147).astype(np.float32) if sr0 == 22050 else x
-    nz = np.where(np.abs(a) > 0.01)[0]
-    return a[max(nz[0] - 150, 0): nz[-1] + 600]
+    return _trim(resample_poly(x, 160, 147).astype(np.float32) if sr0 == 22050 else x)
 def tts(text):
-    """Speak sentence by sentence with a short pause after each (clear, energetic pacing)."""
     parts = [p_.strip() for p_ in _re.split(r"(?<=[।?!])\s+", text) if p_.strip()]
     out = []
     for k, p_ in enumerate(parts):
-        out.append(_tts1(p_))
+        out.append(_piper1(p_))
         if k < len(parts) - 1: out.append(np.zeros(int(0.32 * SR), np.float32))
     return np.concatenate(out)
 
@@ -54,9 +124,13 @@ for i, st in enumerate(cfg["steps"]):
 if cfg.get("why"): segs.append(("why", None, cfg["why"]["spoken"]))   # optional (quick-news reels skip it)
 if cfg.get("quiz"): segs.append(("quiz", None, cfg["quiz"]["spoken"]))
 segs.append(("outro", None, cfg["outro"]["spoken"]))
+GEM_PARTS = gemini_script([sp for _, _, sp in segs]) if VOICE == "gemini" else None
+if VOICE == "gemini" and GEM_PARTS is None:
+    print("WARNING: Gemini voice unavailable, falling back to Pratham", flush=True); VOICE = "pratham"
+print("voice used:", VOICE, flush=True)
 audio = []; T = []; t = 0.3
-for kind, p, sp in segs:
-    a = tts(sp); pad = {"hook": 0.45, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
+for si, (kind, p, sp) in enumerate(segs):
+    a = GEM_PARTS[si] if GEM_PARTS else tts(sp); pad = {"hook": 0.45, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
     extra = 6.0 if kind == "quiz" else (1.2 if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
@@ -86,10 +160,10 @@ for s in T:
         for k in range(len(cfg["quiz"]["options"])): place(pop(0.22), s["start"] + 0.6 + k * 0.35)
         for k in range(5): place(tick(), s["start"] + s["voice"] + 0.4 + k)
 sf.write("voice_raw.wav", voice[:int(TOTAL * SR)], SR)
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "voice_raw.wav", "-af",
-                f"asetrate={int(SR * 1.035)},aresample={SR},atempo={1 / 1.035:.5f},highpass=f=80,"
-                "equalizer=f=200:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=80",
-                "-ar", str(SR), "voice.wav"], check=True)
+_vf = ("highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80" if VOICE == "gemini" else
+       f"asetrate={int(SR * 1.035)},aresample={SR},atempo={1 / 1.035:.5f},highpass=f=80,"
+       "equalizer=f=200:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=80")
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "voice_raw.wav", "-af", _vf, "-ar", str(SR), "voice.wav"], check=True)
 
 # ---------------- drawing helpers ----------------
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
