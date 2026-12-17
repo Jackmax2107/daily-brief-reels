@@ -173,13 +173,18 @@ for i, st in enumerate(cfg["steps"]):
 if cfg.get("why"): segs.append(("why", None, cfg["why"]["spoken"]))   # optional (quick-news reels skip it)
 if cfg.get("quiz"): segs.append(("quiz", None, cfg["quiz"]["spoken"]))
 segs.append(("outro", None, cfg["outro"]["spoken"]))
-GEM_PARTS = gemini_script([sp for _, _, sp in segs]) if VOICE == "gemini" else None
+_spoken_idx = [i for i, (_, _, sp) in enumerate(segs) if sp.strip()]       # empty "spoken" = silent section
+_gp = gemini_script([segs[i][2] for i in _spoken_idx]) if VOICE == "gemini" else None
+GEM_PARTS = None
+if _gp:
+    GEM_PARTS = [np.zeros(int(0.15 * SR), np.float32)] * len(segs)
+    for i, part in zip(_spoken_idx, _gp): GEM_PARTS[i] = part
 if VOICE == "gemini" and GEM_PARTS is None:
     print("WARNING: Gemini voice unavailable, falling back to Pratham", flush=True); VOICE = "pratham"
 print("voice used:", VOICE, flush=True)
 audio = []; T = []; t = 0.3
 for si, (kind, p, sp) in enumerate(segs):
-    a = GEM_PARTS[si] if GEM_PARTS else tts(sp); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
+    a = GEM_PARTS[si] if GEM_PARTS else (tts(sp) if sp.strip() else np.zeros(int(0.15 * SR), np.float32)); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
     extra = 6.0 if kind == "quiz" else ((2.2 if cfg["outro"].get("next") else 1.2) if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
@@ -279,7 +284,9 @@ def frame(i):
         d.ellipse([px - 2, py - 2, px + 2, py + 2], fill=(80, 110, 170, 90))
     if k == "hook":
         tt = t - s["start"]; e = ease(tt / 0.35); sc = 1.5 - 0.5 * e
-        f = inter("InterDisplay-Black.otf", int(230 * sc)); word = cfg["hook"]["word"]
+        word = cfg["hook"]["word"]; base = 230
+        while base > 90 and inter("InterDisplay-Black.otf", base).getlength(word) > 960: base -= 10   # auto-fit long words
+        f = inter("InterDisplay-Black.otf", int(base * sc))
         d.text(((W - f.getlength(word)) / 2, 700 - (sc - 1) * 120), word, font=f, fill=ORANGE + (int(255 * e),))
         full = cfg["hook"]["full"]; n = int(len(full) * max(0, min(1, (tt - 0.4) / 1.4)))
         part = full[:n] + ("|" if (n < len(full) and int(t * 4) % 2 == 0) else "")
