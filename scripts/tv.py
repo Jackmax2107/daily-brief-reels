@@ -41,7 +41,30 @@ from kokoro_onnx import Kokoro
 KD = os.environ.get("KOKORO_DIR", "/home/claude/tts")
 K = Kokoro(f"{KD}/kokoro.onnx", f"{KD}/voices.bin")
 SR = 24000
+PIPER_HI = os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx")
+_PV = None
+def tts_hi(text):
+    """Natural male Hindi voice (Piper 'pratham', trained on Indian speakers), resampled to SR."""
+    global _PV
+    import wave, io
+    from piper import PiperVoice, SynthesisConfig
+    if _PV is None:
+        _PV = PiperVoice.load(PIPER_HI, config_path=PIPER_HI + ".json")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        _PV.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.92))
+    buf.seek(0)
+    with wave.open(buf, "rb") as wf:
+        sr0 = wf.getframerate(); x = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768
+    from scipy.signal import resample_poly
+    from math import gcd
+    g = gcd(SR, sr0); a = resample_poly(x, SR // g, sr0 // g).astype(np.float32)
+    nz = np.where(np.abs(a) > 0.01)[0]
+    return a[max(nz[0] - 150, 0): nz[-1] + 600]
+
 def tts(text):
+    if HI:
+        return tts_hi(text)
     a, sr = K.create(text, voice=("hm_omega" if HI else ("am_michael" if GENDER == "male" else "af_heart")),
                      speed=(1.22 if HI else 1.2), lang=("hi" if HI else "en-us"))
     a = np.asarray(a, np.float32); nz = np.where(np.abs(a) > 0.01)[0]
