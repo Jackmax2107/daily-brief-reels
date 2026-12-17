@@ -265,12 +265,13 @@ def seg_at(t):
 steps = cfg["steps"]; NS = len(steps)
 BOX_W = 820; BOX_X = (W - BOX_W) // 2
 # fit up to ~6 steps (weekly recap): tighten gaps/line height until the stack ends above the date line
-for GAP, SLH, BOXW in ((58, 46, 820), (40, 42, 880), (28, 40, 920)):
+# (7-story news reels need the last, tightest level so the stack stays clear of the handle/date footer)
+for GAP, SLH, BOXW, PAD in ((58, 46, 820, 30), (40, 42, 880, 30), (28, 40, 920, 30), (14, 38, 940, 20)):
     BOX_W = BOXW; BOX_X = (W - BOX_W) // 2
     step_rects = []; y = 470
     for st in steps:
         sl, sh = lay(st["sub"], f_sub, BOX_W - 60, SLH)
-        h = 70 + sh + 30
+        h = 70 + sh + PAD
         step_rects.append((y, h, sl)); y += h + GAP
     if y - GAP + 60 <= 1570: break
 
@@ -309,7 +310,7 @@ def frame(i):
             d.rounded_rectangle([BOX_X, y0, BOX_X + BOX_W, y0 + h], radius=22, fill=(16, 22, 48, int(255 * e)), outline=col + (int(255 * e),), width=3)
             d.text(((W - f_box.getlength(st["head"])) / 2, y0 + 16), st["head"], font=f_box, fill=col + (int(255 * e),))
             centered(d, sl, f_sub, y0 + 76, (215, 222, 235, int(255 * e)), SLH)
-            if j < NS - 1:
+            if j < NS - 1 and GAP >= 24:
                 ay = y0 + h + max(6, GAP // 2 - 9); ae = ease((t - sj["start"] - 0.25) / 0.3)
                 if ae > 0:
                     d.polygon([(W / 2 - 13, ay), (W / 2 + 13, ay), (W / 2, ay + 18)], fill=ORANGE + (int(255 * ae),))
