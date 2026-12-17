@@ -25,11 +25,13 @@ STILLS = len(sys.argv) > 3 and sys.argv[3] == "stills"
 # Default: Gemini TTS "Puck" with a native Hindi accent (needs an API key in $GEMINI_API_KEY or ~/.gemini_key).
 # Fallback / cfg "voice": "pratham" -> local Piper Hindi voice.
 import re as _re, hashlib, base64, time, urllib.request, urllib.error
-def _gem_key():
-    k = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not k and os.path.exists(os.path.expanduser("~/.gemini_key")): k = open(os.path.expanduser("~/.gemini_key")).read().strip()
-    return k
-GKEY = _gem_key()
+def _gem_keys():
+    raw = os.environ.get("GEMINI_API_KEY", "") + "," + os.environ.get("GEMINI_API_KEYS", "")
+    kf = os.path.expanduser("~/.gemini_key")
+    if os.path.exists(kf): raw += "," + open(kf).read()
+    ks = [k.strip() for k in raw.replace("\n", ",").split(",") if k.strip()]
+    return list(dict.fromkeys(ks))
+GKEYS = _gem_keys(); GKEY = GKEYS[0] if GKEYS else ""
 VOICE = cfg.get("voice", "gemini" if GKEY else "pratham")
 GEM_MODEL = cfg.get("gemini_model", "gemini-3.8-flash-tts"); GEM_VOICE = cfg.get("gemini_voice", "Puck")
 GEM_STYLE = ("Read the Hindi transcript below aloud and speak ONLY the transcript, nothing else. "
@@ -40,40 +42,82 @@ GEM_MODELS = [GEM_MODEL] + [m for m in ("gemini-3.1-flash-tts-preview", "gemini-
 def _trim(a):
     nz = np.where(np.abs(a) > 0.01)[0]
     return a[max(nz[0] - 150, 0): nz[-1] + 600] if len(nz) else a
-def _gemini_call(model, text):
+def _gemini_call(model, text, key=None):
     body = {"contents": [{"parts": [{"text": GEM_STYLE + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"languageCode": "hi-IN",
                                  "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEM_VOICE}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GKEY})
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key or GKEY})
     d = json.load(urllib.request.urlopen(req, timeout=300))
     pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     return np.frombuffer(pcm, np.int16).astype(np.float32) / 32768          # 24 kHz mono
 def _split_on_pauses(a, texts):
-    """Cut one long take into len(texts) parts at the longest pauses; None if it doesn't look right."""
+    """Cut one long take into len(texts) parts. Candidate cuts = pauses; pick, in order, the pause nearest to where each
+    section is expected to end (from its share of the script's characters), preferring longer pauses (dynamic programming)."""
     n = len(texts); hop = int(0.02 * SR)
-    env = np.sqrt(np.convolve(a[: len(a) // hop * hop].reshape(-1, hop).__pow__(2).mean(1), np.ones(3) / 3, "same"))
+    if n == 1: return [_trim(a)]
+    env = np.sqrt(np.convolve((a[: len(a) // hop * hop].reshape(-1, hop) ** 2).mean(1), np.ones(3) / 3, "same"))
     quiet = env < max(0.006, 0.06 * np.percentile(env, 95))
-    runs = []; i = 0
+    cands = []; i = 0
     while i < len(quiet):
         if quiet[i]:
             j = i
             while j < len(quiet) and quiet[j]: j += 1
-            if i > 0 and j < len(quiet) and (j - i) * 0.02 >= 0.45: runs.append((j - i, i, j))
+            if i > 0 and j < len(quiet) and (j - i) * 0.02 >= 0.2: cands.append(((i + j) / 2 * 0.02, (j - i) * 0.02))
             i = j
         else: i += 1
-    if len(runs) < n - 1: return None
-    cuts = sorted(sorted(runs, reverse=True)[: n - 1], key=lambda r: r[1])
-    bounds = [0] + [int((r[1] + r[2]) / 2 * hop) for r in cuts] + [len(a)]
+    if len(cands) < n - 1: return None
+    total = len(a) / SR; w = np.array([len(t) + 12 for t in texts], float)       # +12: fixed per-section overhead
+    exp = np.cumsum(w)[:-1] / w.sum() * total
+    m = len(cands); INF = 1e18
+    cost = [[INF] * m for _ in range(n - 1)]; back = [[-1] * m for _ in range(n - 1)]
+    def c(k, j): t, L = cands[j]; return (t - exp[k]) ** 2 - 1.5 * min(L, 1.5)
+    for j in range(m): cost[0][j] = c(0, j)
+    for k in range(1, n - 1):
+        best, bj = INF, -1
+        for j in range(m):
+            if j > 0 and cost[k - 1][j - 1] < best: best, bj = cost[k - 1][j - 1], j - 1
+            if bj >= 0: cost[k][j] = best + c(k, j); back[k][j] = bj
+    j = int(np.argmin(cost[n - 2])); picks = [j]
+    for k in range(n - 2, 0, -1): j = back[k][j]; picks.append(j)
+    picks = picks[::-1]
+    bounds = [0] + [int(cands[j][0] * SR) for j in picks] + [len(a)]
     parts = [_trim(a[bounds[k]: bounds[k + 1]]) for k in range(n)]
-    # sanity: each part's length should roughly follow its text length
-    rate = sum(len(p) for p in parts) / max(1, sum(len(t) for t in texts))
-    for p_, t_ in zip(parts, texts):
-        exp = len(t_) * rate
-        if not (0.33 * exp <= len(p_) <= 3.0 * exp + SR * 0.8): return None
+    for k in range(n - 1):                                   # sanity: no cut wildly off its expected place
+        if abs(cands[picks[k]][0] - exp[k]) > 4.0: return None
     return parts
+def gemini_segments(texts):
+    """One request per section -> exact sync. Same model for the whole reel; keys rotate when one hits its quota."""
+    os.makedirs("tts_cache", exist_ok=True)
+    dead = set()                                             # (model, key) pairs out of quota
+    for model in GEM_MODELS:
+        parts = []
+        for text in texts:
+            cp = os.path.join("tts_cache", "seg_" + hashlib.sha1(f"{model}|{GEM_VOICE}|{text}".encode()).hexdigest() + ".npy")
+            if os.path.exists(cp): parts.append(np.load(cp)); continue
+            got = None
+            for key in GKEYS:
+                if (model, key) in dead: continue
+                for attempt in range(2):
+                    try:
+                        got = _trim(_gemini_call(model, text, key)); break
+                    except urllib.error.HTTPError as e:
+                        if e.code == 429: dead.add((model, key)); print("gemini", model, "key quota used up", flush=True); break
+                        if e.code in (500, 502, 503, 504): time.sleep(20); continue
+                        print("gemini", model, e.code, e.read()[:120], flush=True); break
+                    except Exception as e:
+                        print("gemini", model, repr(e)[:120], flush=True); time.sleep(10)
+                if got is not None: break
+            if got is None: break                            # this model can't finish the reel -> next model
+            # a section far longer than its text means the instructions were read aloud -> reject the model
+            if len(got) > SR * (2.5 + 0.16 * len(text)): print("gemini", model, "section too long, skipping model", flush=True); got = None; break
+            np.save(cp, got); parts.append(got)
+        if len(parts) == len(texts): print("gemini ok (per section):", model, flush=True); return parts
+    return None
 def gemini_script(texts):
-    """All segments in ONE request (free tier = 10 requests/day/model). Returns list of arrays or None."""
+    parts = gemini_segments(texts)
+    if parts: return parts
+    print("gemini: per-section quota not enough, trying one take", flush=True)
     os.makedirs("tts_cache", exist_ok=True)
     full = "\n\n".join(texts)
     for model in GEM_MODELS:
