@@ -135,12 +135,15 @@ def seg_at(t):
 
 steps = cfg["steps"]; NS = len(steps)
 BOX_W = 820; BOX_X = (W - BOX_W) // 2
-step_rects = []
-y = 470
-for st in steps:
-    sl, sh = lay(st["sub"], f_sub, BOX_W - 60, 46)
-    h = 70 + sh + 34
-    step_rects.append((y, h, sl)); y += h + 58
+# fit up to ~6 steps (weekly recap): tighten gaps/line height until the stack ends above the date line
+for GAP, SLH, BOXW in ((58, 46, 820), (40, 42, 880), (28, 40, 920)):
+    BOX_W = BOXW; BOX_X = (W - BOX_W) // 2
+    step_rects = []; y = 470
+    for st in steps:
+        sl, sh = lay(st["sub"], f_sub, BOX_W - 60, SLH)
+        h = 70 + sh + 30
+        step_rects.append((y, h, sl)); y += h + GAP
+    if y - GAP + 60 <= 1570: break
 
 def frame(i):
     t = i / FPS
@@ -174,9 +177,9 @@ def frame(i):
             d.rounded_rectangle([BOX_X - 6, y0 - 6, BOX_X + BOX_W + 6, y0 + h + 6], radius=26, outline=col + (int(glow * e),), width=6)
             d.rounded_rectangle([BOX_X, y0, BOX_X + BOX_W, y0 + h], radius=22, fill=(16, 22, 48, int(255 * e)), outline=col + (int(255 * e),), width=3)
             d.text(((W - f_box.getlength(st["head"])) / 2, y0 + 16), st["head"], font=f_box, fill=col + (int(255 * e),))
-            centered(d, sl, f_sub, y0 + 76, (215, 222, 235, int(255 * e)), 46)
+            centered(d, sl, f_sub, y0 + 76, (215, 222, 235, int(255 * e)), SLH)
             if j < NS - 1:
-                ay = y0 + h + 14; ae = ease((t - sj["start"] - 0.25) / 0.3)
+                ay = y0 + h + max(6, GAP // 2 - 9); ae = ease((t - sj["start"] - 0.25) / 0.3)
                 if ae > 0:
                     d.polygon([(W / 2 - 13, ay), (W / 2 + 13, ay), (W / 2, ay + 18)], fill=ORANGE + (int(255 * ae),))
     elif k == "why":

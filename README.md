@@ -38,3 +38,12 @@ Per story add a "map" object, e.g.
    "arcs": [[[77.21, 28.61], [4.35, 50.85]]], "zoom": "region"}
 highlight = Natural Earth country names ("EU" = 27 members; USA/UK aliases work); pins = [lon, lat, label];
 arcs = [[lon, lat], [lon, lat]]; zoom = world | region | country | city; optional focus = [lon, lat].
+
+## Explainer format ("X क्या है?") — current daily format
+`python3 scripts/explainer.py /tmp/ex explainers/YYYY-MM-DD.json` (add `stills` as 3rd arg to only render check frames).
+Config example: `explainers/example-india-eu-fta.json`. Fields: hook{word, full, spoken}, title, title_spoken,
+steps[{head, sub, color blue|green|orange|pink, spoken}] (3–6 steps; keep `sub` to one line, ~55 chars),
+why{title, points[3], spoken}, quiz{q, options[4], answer (index), spoken}, outro{line, spoken}, series, date_label, output.
+Voice: Piper "pratham" Hindi male, happy & enthusiastic, pause after every sentence. Write `spoken` in Devanagari Hinglish,
+English terms spelled out phonetically (एफ़ टी ए), short excited sentences ending in । ! or ?.
+Weekly recap (Sundays): same builder, series "WEEKLY RECAP | DD–DD MON", one step per top story of the week.
