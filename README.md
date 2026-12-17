@@ -47,3 +47,9 @@ why{title, points[3], spoken}, quiz{q, options[4], answer (index), spoken}, outr
 Voice: Piper "pratham" Hindi male, happy & enthusiastic, pause after every sentence. Write `spoken` in Devanagari Hinglish,
 English terms spelled out phonetically (एफ़ टी ए), short excited sentences ending in । ! or ?.
 Weekly recap (Sundays): same builder, series "WEEKLY RECAP | DD–DD MON", one step per top story of the week.
+
+### Previous-answer card + voice
+- Optional `prev_answer` {q, answer (e.g. "B)  G20, Miami"), note (one short line, optional), spoken} → a "पिछले सवाल का जवाब" card right after the hook.
+  It answers the quiz of the reel posted just before this one (news reel → previous evening's explainer; explainer → same day's news reel).
+- Voice: Gemini TTS "Puck", native Hindi accent, ONE request per reel (free tier = 10 requests/day/model), automatic fallback to other
+  Gemini TTS models, then to Piper "pratham". Key from $GEMINI_API_KEY or ~/.gemini_key (never commit it). Force Piper with "voice": "pratham".

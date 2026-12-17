@@ -118,7 +118,9 @@ def tts(text):
     return np.concatenate(out)
 
 # timeline of segments: (kind, payload, spoken)
-segs = [("hook", None, cfg["hook"]["spoken"]), ("title", None, cfg["title_spoken"])]
+segs = [("hook", None, cfg["hook"]["spoken"])]
+if cfg.get("prev_answer"): segs.append(("answer", None, cfg["prev_answer"]["spoken"]))   # answer to the previous reel's quiz
+segs.append(("title", None, cfg["title_spoken"]))
 for i, st in enumerate(cfg["steps"]):
     segs.append(("step", i, st["spoken"]))
 if cfg.get("why"): segs.append(("why", None, cfg["why"]["spoken"]))   # optional (quick-news reels skip it)
@@ -130,7 +132,7 @@ if VOICE == "gemini" and GEM_PARTS is None:
 print("voice used:", VOICE, flush=True)
 audio = []; T = []; t = 0.3
 for si, (kind, p, sp) in enumerate(segs):
-    a = GEM_PARTS[si] if GEM_PARTS else tts(sp); pad = {"hook": 0.45, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
+    a = GEM_PARTS[si] if GEM_PARTS else tts(sp); pad = {"hook": 0.45, "answer": 0.7, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
     extra = 6.0 if kind == "quiz" else (1.2 if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
@@ -156,6 +158,7 @@ def place(clip, at):
 for s in T:
     if s["kind"] in ("title", "why", "quiz", "outro"): place(whoosh(), max(0, s["start"] - 0.2))
     if s["kind"] == "step": place(pop(), s["start"])
+    if s["kind"] == "answer": place(pop(), s["start"] + 0.5)
     if s["kind"] == "quiz":
         for k in range(len(cfg["quiz"]["options"])): place(pop(0.22), s["start"] + 0.6 + k * 0.35)
         for k in range(5): place(tick(), s["start"] + s["voice"] + 0.4 + k)
@@ -238,7 +241,7 @@ def frame(i):
     elif k in ("title", "step"):
         header(d)
         tl, th = lay(cfg["title"], f_title, 900, 80)
-        te = ease((t - T[1]["start"] + 0.25) / 0.4)
+        te = ease((t - next(x for x in T if x["kind"] == "title")["start"] + 0.25) / 0.4)
         centered(d, tl, f_title, 340 + int(20 * (1 - te)), WHITE + (int(255 * te),), 80)
         for j, st in enumerate(steps):
             sj = next(x for x in T if x["kind"] == "step" and x["p"] == j)
@@ -271,6 +274,29 @@ def frame(i):
             for ww, wx, wy in pl:
                 d.text((BOX_X + 50 + wx, y + 22 + wy), ww, font=f_sub, fill=(225, 230, 242, int(255 * pe)))
             y += ph + 80
+    elif k == "answer":
+        header(d); tt = t - s["start"]; e = ease(tt / 0.3); pa = cfg["prev_answer"]; GREEN = COLS["green"]
+        ttl = "पिछले सवाल का जवाब"; f_q = hf(64)
+        d.text(((W - f_q.getlength(ttl)) / 2, 380 - int(20 * (1 - e))), ttl, font=f_q, fill=GREEN + (int(255 * e),))
+        ql, qh = lay(pa["q"], hf(44, 600), 860, 60)
+        for ww, wx, wy in ql: d.text((110 + wx, 520 + wy), ww, font=hf(44, 600), fill=(200, 208, 225, int(255 * e)))
+        ae = ease((tt - 0.5) / 0.3); yy = 520 + qh + 70
+        if ae > 0:
+            sc = 1 + 0.12 * (1 - ae)
+            hgt = int(120 * sc); x0 = BOX_X - int(20 * (sc - 1) * 10); x1 = W - x0
+            d.rounded_rectangle([x0, yy, x1, yy + hgt], radius=hgt // 2, fill=(14, 60, 36, int(255 * ae)), outline=GREEN + (int(255 * ae),), width=5)
+            cx, cy = x0 + 70, yy + hgt // 2
+            d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=GREEN + (int(255 * ae),))
+            d.line([(cx - 18, cy + 2), (cx - 4, cy + 16), (cx + 20, cy - 14)], fill=BG + (255,), width=9, joint="curve")
+            f_a = hf(52); d.text((cx + 70, cy - 36), pa["answer"], font=f_a, fill=WHITE + (int(255 * ae),))
+            note = pa.get("note", "")
+            if note:
+                nl, _ = lay(note, f_sub, 860, 48)
+                centered(d, nl, f_sub, yy + hgt + 50, (190, 200, 220, int(255 * ae)), 48)
+        cta = "सही जवाब दिया? कमेंट में बताइए!"
+        if tt > 1.6:
+            ce = ease((tt - 1.6) / 0.3); fc2 = hf(40)
+            d.text(((W - fc2.getlength(cta)) / 2, 1180), cta, font=fc2, fill=ORANGE + (int(255 * ce),))
     elif k == "quiz":
         header(d); tt = t - s["start"]; e = ease(tt / 0.3); q = cfg["quiz"]
         f_q = hf(68); ttl = "आज का सवाल"
