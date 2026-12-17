@@ -26,16 +26,26 @@ from piper import PiperVoice, SynthesisConfig
 from scipy.signal import resample_poly
 PV = PiperVoice.load(os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx"),
                      config_path=os.environ.get("PIPER_HI", "/home/claude/hitts/vits-piper-hi_IN-pratham-medium/hi_IN-pratham-medium.onnx") + ".json")
-def tts(text):
+import re as _re
+def _tts1(text):
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        PV.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.95))
+        # livelier delivery: a touch faster, more pitch/timing variation
+        PV.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.9, noise_scale=0.85, noise_w_scale=1.0))
     buf.seek(0)
     with wave.open(buf, "rb") as wf:
         sr0 = wf.getframerate(); x = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768
     a = resample_poly(x, 160, 147).astype(np.float32) if sr0 == 22050 else x
     nz = np.where(np.abs(a) > 0.01)[0]
     return a[max(nz[0] - 150, 0): nz[-1] + 600]
+def tts(text):
+    """Speak sentence by sentence with a short pause after each (clear, energetic pacing)."""
+    parts = [p_.strip() for p_ in _re.split(r"(?<=[।?!])\s+", text) if p_.strip()]
+    out = []
+    for k, p_ in enumerate(parts):
+        out.append(_tts1(p_))
+        if k < len(parts) - 1: out.append(np.zeros(int(0.32 * SR), np.float32))
+    return np.concatenate(out)
 
 # timeline of segments: (kind, payload, spoken)
 segs = [("hook", None, cfg["hook"]["spoken"]), ("title", None, cfg["title_spoken"])]
@@ -46,7 +56,7 @@ segs.append(("quiz", None, cfg["quiz"]["spoken"]))
 segs.append(("outro", None, cfg["outro"]["spoken"]))
 audio = []; T = []; t = 0.3
 for kind, p, sp in segs:
-    a = tts(sp); pad = {"hook": 0.35, "title": 0.25, "step": 0.35, "why": 0.4, "quiz": 0.2, "outro": 0.3}[kind]
+    a = tts(sp); pad = {"hook": 0.45, "title": 0.35, "step": 0.6, "why": 0.5, "quiz": 0.25, "outro": 0.3}[kind]
     extra = 6.0 if kind == "quiz" else (1.2 if kind == "outro" else 0)
     T.append(dict(kind=kind, p=p, start=t, voice=len(a) / SR, end=t + len(a) / SR + pad + extra))
     audio.append((t, a)); t = T[-1]["end"]
@@ -75,7 +85,11 @@ for s in T:
     if s["kind"] == "quiz":
         for k in range(len(cfg["quiz"]["options"])): place(pop(0.22), s["start"] + 0.6 + k * 0.35)
         for k in range(5): place(tick(), s["start"] + s["voice"] + 0.4 + k)
-sf.write("voice.wav", voice[:int(TOTAL * SR)], SR)
+sf.write("voice_raw.wav", voice[:int(TOTAL * SR)], SR)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "voice_raw.wav", "-af",
+                f"asetrate={int(SR * 1.035)},aresample={SR},atempo={1 / 1.035:.5f},highpass=f=80,"
+                "equalizer=f=200:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=80",
+                "-ar", str(SR), "voice.wav"], check=True)
 
 # ---------------- drawing helpers ----------------
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
