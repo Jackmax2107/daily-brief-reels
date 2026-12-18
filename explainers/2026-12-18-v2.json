@@ -1,0 +1,82 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-18-v2.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "18 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "91%",
+  "full": "91% refining सिर्फ़ China में!",
+  "spoken": "दुनिया की इक्यानवे परसेंट रेयर अर्थ रिफ़ाइनिंग, सिर्फ़ एक देश में! जानिए क्यों!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "title": "Rare Earth Elements क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "17 ख़ास Metals",
+   "sub": "Neodymium, Dysprosium जैसे 17 elements",
+   "color": "blue",
+   "spoken": "रेयर अर्थ, सत्रह ख़ास मेटल्स का एक ग्रुप है!"
+  },
+  {
+   "head": "Rare क्यों?",
+   "sub": "मिलते हैं, पर अलग करना बहुत मुश्किल",
+   "color": "green",
+   "spoken": "ये ज़मीन में मिलते तो हैं, पर इन्हें अलग करना बहुत मुश्किल है!"
+  },
+  {
+   "head": "कहाँ use होते हैं?",
+   "sub": "EV motors, wind turbines, phones, defence",
+   "color": "orange",
+   "spoken": "ई वी मोटर्स, विंड टर्बाइन्स, फ़ोन्स और डिफ़ेंस, सबमें!"
+  },
+  {
+   "head": "China का दबदबा",
+   "sub": "91% refining, 94% magnets China में",
+   "color": "pink",
+   "spoken": "इनकी इक्यानवे परसेंट रिफ़ाइनिंग चीन में होती है!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "India: दुनिया में 3rd सबसे बड़े reserves, IREL संभालती है",
+   "ताज़ा उदाहरण: Hyderabad में India का पहला NdFeB magnet plant"
+  ],
+  "spoken": "इंडिया के पास दुनिया के तीसरे सबसे बड़े रिज़र्व्स हैं! और हैदराबाद में अब, नियोडिमियम मैग्नेट्स का पहला प्लांट भी शुरू हुआ!"
+ },
+ "quiz": {
+  "q": "इनमें से कौन सा rare earth element है?",
+  "options": [
+   "Lithium",
+   "Neodymium",
+   "Cobalt",
+   "Copper"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "ECB कौन सी currency संभालता है?",
+  "answer": "B)  Euro",
+  "note": "Euro = Eurozone देशों की common currency",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, यूरो!"
+ }
+}
