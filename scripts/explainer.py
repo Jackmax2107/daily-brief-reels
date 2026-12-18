@@ -385,7 +385,7 @@ def frame(i):
             d.ellipse([W / 2 - 64, cy - 64, W / 2 + 64, cy + 64], outline=(50, 60, 95), width=10)
             d.arc([W / 2 - 64, cy - 64, W / 2 + 64, cy + 64], -90, -90 + 360 * frac, fill=ORANGE, width=10)
             fc = inter("InterDisplay-Black.otf", 66); d.text((W / 2 - fc.getlength(str(left)) / 2, cy - 42), str(left), font=fc, fill=WHITE)
-            cta = "जवाब कमेंट में दें"; fc2 = hf(44); cw = fc2.getlength(cta) + 100
+            cta = "जवाब कमेंट में दें"; fc2 = hf(44); cw = fc2.getlength(cta) + 130   # room for the bouncing arrow
             d.rounded_rectangle([W / 2 - cw / 2, cy + 100, W / 2 + cw / 2, cy + 186], radius=43, fill=WHITE)
             d.text((W / 2 - cw / 2 + 40, cy + 112), cta, font=fc2, fill=BG)
             ax = W / 2 + cw / 2 - 48; ay = cy + 136 + 5 * np.sin(t * 8)
