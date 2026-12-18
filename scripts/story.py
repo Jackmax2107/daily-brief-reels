@@ -310,7 +310,7 @@ def frame(fi):
                 cc = COL.get(col, WHITE)
                 d.rounded_rectangle([bx, base - hgt, bx + bw, base], radius=22, fill=cc + (235,))
                 if kk > 0.05:
-                    vt = fmt(val * kk, 1 if val < 10 else 0) + " " + s.get("bar_unit", "")
+                    vt = fmt(val * kk, s.get("bar_dec", 1 if val < 10 else 0)) + " " + s.get("bar_unit", "")
                     fv = font("light", 50); d.text((bx + bw / 2 - fv.getlength(vt) / 2, base - hgt - 70), vt, font=fv, fill=WHITE + (int(255 * kk),))
                     fl = word_font(lab, col == "gold", 46)
                     d.text((bx + bw / 2 - fl.getlength(lab) / 2, base + 24), lab, font=fl, fill=(GOLD if col == "gold" else WHITE) + (int(255 * kk),))
