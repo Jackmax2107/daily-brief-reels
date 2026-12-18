@@ -202,9 +202,26 @@ def draw_sat(cam, flags, amt, dim, pop_k):
         bx0, by0 = int(max(0, (x0 - cx) * sc + cx)), int(max(0, (y0 - cy) * sc + cy - lift))
         bx1, by1 = int(min(W, (x1 - cx) * sc + cx)), int(min(H, (y1 - cy) * sc + cy - lift))
         fw, fh = int((x1 - x0) * sc) + 2, int((y1 - y0) * sc) + 2
-        fl = flag_img(code); k = max(fw / fl.shape[1], fh / fl.shape[0])
-        flr = cv2.resize(fl, (max(1, int(fl.shape[1] * k)), max(1, int(fl.shape[0] * k))), interpolation=cv2.INTER_AREA)
-        ox = int((x0 - cx) * sc + cx) - (flr.shape[1] - fw) // 2; oy = int((y0 - cy) * sc + cy - lift) - (flr.shape[0] - fh) // 2
+        if code == "in":
+            # tricolour: 3 equal bands over the country's height, chakra centred on the mainland
+            big_p = max(ps, key=lambda q: abs(cv2.contourArea(q)))
+            M = cv2.moments(big_p); mcx = M["m10"] / max(M["m00"], 1)
+            flr = np.empty((fh, fw, 3), np.uint8); b = fh / 3
+            flr[:int(b)] = (255, 153, 51); flr[int(b):int(2 * b)] = (255, 255, 255); flr[int(2 * b):] = (19, 136, 8)
+            src = flag_img("in"); hh_, ww_ = src.shape[:2]; cr = int(hh_ * 0.135)
+            ch = src[hh_ // 2 - cr:hh_ // 2 + cr, ww_ // 2 - cr:ww_ // 2 + cr]
+            dia = max(8, int(min(b * 0.9, fw * 0.3)))
+            ch = cv2.resize(ch, (dia, dia), interpolation=cv2.INTER_AREA)
+            cm = np.zeros((dia, dia), np.uint8); cv2.circle(cm, (dia // 2, dia // 2), dia // 2, 255, -1, cv2.LINE_AA)
+            ox_c = int(mcx - ((x0 - cx) * sc + cx)) - dia // 2; oy_c = int(1.5 * b) - dia // 2
+            ox_c = min(max(ox_c, 0), fw - dia)
+            reg = flr[oy_c:oy_c + dia, ox_c:ox_c + dia]; m_ = (cm.astype(np.float32) / 255)[..., None]
+            flr[oy_c:oy_c + dia, ox_c:ox_c + dia] = (reg * (1 - m_) + ch * m_).astype(np.uint8)
+            ox = int((x0 - cx) * sc + cx); oy = int((y0 - cy) * sc + cy - lift)
+        else:
+            fl = flag_img(code); k = max(fw / fl.shape[1], fh / fl.shape[0])
+            flr = cv2.resize(fl, (max(1, int(fl.shape[1] * k)), max(1, int(fl.shape[0] * k))), interpolation=cv2.INTER_AREA)
+            ox = int((x0 - cx) * sc + cx) - (flr.shape[1] - fw) // 2; oy = int((y0 - cy) * sc + cy - lift) - (flr.shape[0] - fh) // 2
         if bx1 > bx0 and by1 > by0:
             sub = flr[max(0, by0 - oy):by1 - oy, max(0, bx0 - ox):bx1 - ox]
             hh, ww = sub.shape[:2]
