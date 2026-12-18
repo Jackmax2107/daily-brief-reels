@@ -1,0 +1,257 @@
+{
+ "output": "/home/claude/daily-brief-reels/demo/demo-sat-news-2026-12-18-v3.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "18 DEC 2026",
+ "scenes": [
+  {
+   "cam": [
+    80,
+    23,
+    7
+   ],
+   "flags": {
+    "India": "in"
+   },
+   "emoji": "🚢",
+   "emoji_xy": [
+    800,
+    1180
+   ],
+   "emoji_size": 260,
+   "text": [
+    "चीनी अब *बाहर* से आएगी!"
+   ],
+   "text_y": 230,
+   "big": "SUGAR IMPORT",
+   "big_y": 1430,
+   "spoken": "चीनी अब बाहर से आएगी! लाखों टन!"
+  },
+  {
+   "kind": "brand",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "text": [
+    "आज की *बड़ी* ख़बरें"
+   ],
+   "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!"
+  },
+  {
+   "kind": "answer",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "q": "IREL किस Department के अधीन है?",
+   "answer": "A)  Atomic Energy (DAE)",
+   "note": "IREL = Department of Atomic Energy की कंपनी",
+   "spoken": "पहले, दोपहर वाले सवाल का जवाब! सही जवाब है, ऑप्शन ए, डिपार्टमेंट ऑफ़ एटॉमिक एनर्जी!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    7
+   ],
+   "flags": {
+    "India": "in"
+   },
+   "emoji": "🚢",
+   "emoji_xy": [
+    810,
+    1150
+   ],
+   "emoji_size": 230,
+   "text": [
+    "India को *लाखों* टन चीनी",
+    "import करनी पड़ सकती है"
+   ],
+   "text_y": 200,
+   "big": "SUGAR",
+   "big_y": 1430,
+   "spoken": "कमी पूरी करने के लिए, इंडिया को लाखों टन चीनी इम्पोर्ट करनी पड़ सकती है!"
+  },
+  {
+   "cam": [
+    122,
+    12.5,
+    11
+   ],
+   "flags": {
+    "Philippines": "ph"
+   },
+   "emoji": "⚖️",
+   "emoji_xy": [
+    260,
+    1150
+   ],
+   "emoji_size": 230,
+   "text": [
+    "Philippines की *VP* दोषी,",
+    "पद से हटाई गईं"
+   ],
+   "text_y": 200,
+   "big": "VP REMOVED",
+   "big_y": 1430,
+   "spoken": "फ़िलीपींस की वाइस प्रेसिडेंट सारा दुतेर्ते, महाभियोग में दोषी पाई गईं और पद से हटा दी गईं!"
+  },
+  {
+   "cam": [
+    84,
+    25,
+    9
+   ],
+   "flags": {
+    "India": "in"
+   },
+   "emoji": "🌊",
+   "emoji_xy": [
+    820,
+    1210
+   ],
+   "emoji_size": 220,
+   "text": [
+    "*Ganga* floodplain में",
+    "हर construction पर रोक"
+   ],
+   "text_y": 200,
+   "big": "GANGA",
+   "big_y": 1430,
+   "spoken": "सुप्रीम कोर्ट ने गंगा के फ़्लडप्लेन में, हर तरह के कंस्ट्रक्शन पर रोक लगा दी!"
+  },
+  {
+   "cam": [
+    10,
+    45.5,
+    6.2
+   ],
+   "flags": {
+    "Germany": "eu",
+    "France": "eu",
+    "Italy": "eu",
+    "Spain": "eu",
+    "Netherlands": "eu",
+    "Belgium": "eu",
+    "Austria": "eu",
+    "Portugal": "eu",
+    "Greece": "eu",
+    "Ireland": "eu",
+    "Finland": "eu",
+    "Slovakia": "eu",
+    "Slovenia": "eu",
+    "Estonia": "eu",
+    "Latvia": "eu",
+    "Lithuania": "eu",
+    "Luxembourg": "eu",
+    "Croatia": "eu",
+    "Cyprus": "eu",
+    "Malta": "eu",
+    "Bulgaria": "eu"
+   },
+   "emoji": "📈",
+   "emoji_xy": [
+    860,
+    1230
+   ],
+   "emoji_size": 220,
+   "text": [
+    "ECB ने ब्याज दर बढ़ाई",
+    "Deposit rate अब *2.75%*"
+   ],
+   "text_y": 200,
+   "big": "RATE HIKE",
+   "big_y": 1430,
+   "spoken": "यूरोपियन सेंट्रल बैंक ने, ब्याज दरें पाव परसेंट बढ़ा दीं!"
+  },
+  {
+   "cam": [
+    5,
+    30,
+    1.15
+   ],
+   "flags": {
+    "India": "in",
+    "United States": "us"
+   },
+   "emoji": "🍚",
+   "emoji_xy": [
+    540,
+    1180
+   ],
+   "emoji_size": 230,
+   "arcs": [
+    [
+     [
+      88.4,
+      22.6
+     ],
+     [
+      -74,
+      40.7
+     ]
+    ]
+   ],
+   "text": [
+    "Bengal का *Gobindabhog* चावल",
+    "पहली बार *America* पहुँचा"
+   ],
+   "text_y": 200,
+   "big": "RICE EXPORT",
+   "big_y": 1430,
+   "spoken": "बंगाल के जी आई टैग वाले गोबिंदभोग और तुलाईपंजी चावल, पहली बार अमेरिका एक्सपोर्ट हुए!"
+  },
+  {
+   "kind": "quiz",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "q_lines": [
+    "India का *Net* *Zero* लक्ष्य",
+    "किस साल तक है?"
+   ],
+   "options": [
+    "2047",
+    "2050",
+    "2060",
+    "2070"
+   ],
+   "answer": 3,
+   "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+  },
+  {
+   "kind": "follow",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "text": [
+    "बाकी *2* ख़बरें caption में",
+    "उस दोस्त को *भेजो*"
+   ],
+   "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+  },
+  {
+   "kind": "end",
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "text": [
+    "मिलते हैं *कल!*"
+   ],
+   "sub": "रोज़ 1 PM और 7:30 PM",
+   "next": {
+    "label": "अगली reel  •  कल 1 PM",
+    "topic": "Repo Rate क्या है?"
+   },
+   "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे, रेपो रेट क्या है, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!"
+  }
+ ]
+}
