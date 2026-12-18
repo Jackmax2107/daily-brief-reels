@@ -436,6 +436,15 @@ def frame(fi):
                         d.rounded_rectangle([x0, yy0, x0 + w, yy0 + 84], radius=42, fill=(255, 255, 255, int(30 * kk)), outline=CREAM + (int(220 * kk),), width=2)
                         d.text((x0 + 35, yy0 + 14), c, font=font("hib", 42) if isdeva(c) else fcp, fill=WHITE + (int(255 * kk),))
                     x0 += w + 24
+    if s.get("tag"):
+        e = ease(tt / 0.3); fL = font("bold", 30); lab = "THE DAILY BRIEF"; lw = fL.getlength(lab) + 150
+        x0 = (W - lw) / 2; y0 = 110
+        d.rounded_rectangle([x0, y0, x0 + lw, y0 + 58], radius=29, fill=(10, 14, 30, int(210 * e)), outline=(255, 255, 255, int(90 * e)), width=2)
+        d.rounded_rectangle([x0 + 10, y0 + 9, x0 + 104, y0 + 49], radius=20, fill=RED + (int(255 * e),))
+        bl = 255 if int(t * 2) % 2 == 0 else 110
+        d.ellipse([x0 + 22, y0 + 22, x0 + 36, y0 + 36], fill=(255, 255, 255, int(bl * e)))
+        d.text((x0 + 42, y0 + 13), "LIVE", font=font("bold", 26), fill=WHITE + (int(255 * e),))
+        d.text((x0 + 120, y0 + 12), lab, font=fL, fill=WHITE + (int(255 * e),))
     em = s.get("emoji")
     if em:
         kk = easeback((tt - 0.35) / 0.5)
