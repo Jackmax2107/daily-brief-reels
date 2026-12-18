@@ -33,10 +33,10 @@
   },
   {
    "kind": "answer",
-   "q": "ECB कौन सी currency संभालता है?",
-   "answer": "B)  Euro",
-   "note": "Euro = Eurozone देशों की common currency",
-   "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, यूरो!"
+   "q": "Import पर लगने वाले टैक्स को क्या कहते हैं?",
+   "answer": "B)  Tariff",
+   "note": "Tariff = import पर लगने वाला टैक्स",
+   "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, टैरिफ़!"
   },
   {
    "cam": [
