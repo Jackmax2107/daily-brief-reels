@@ -1,0 +1,241 @@
+{
+ "output": "/home/claude/daily-brief-reels/demo/demo-sat-news-2026-12-19.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "19 DEC 2026",
+ "scenes": [
+  {
+   "cam": [
+    -10,
+    40,
+    1.15
+   ],
+   "flags": {
+    "India": "in",
+    "Canada": "ca"
+   },
+   "emoji": "💰",
+   "emoji_xy": [
+    540,
+    1180
+   ],
+   "emoji_size": 240,
+   "text": [
+    "*$250 billion* का वादा!"
+   ],
+   "text_y": 230,
+   "big": "$250 BILLION",
+   "big_y": 1430,
+   "tag": true,
+   "spoken": "ढाई सौ अरब डॉलर के निवेश का वादा! किसने किया?"
+  },
+  {
+   "kind": "brand",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "text": [
+    "आज की *बड़ी* ख़बरें"
+   ],
+   "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!"
+  },
+  {
+   "kind": "answer",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "q": "RBI की स्थापना किस साल हुई?",
+   "answer": "A)  1935",
+   "note": "RBI 1 April 1935 को बना",
+   "spoken": "पहले, दोपहर वाले सवाल का जवाब! सही जवाब है, ऑप्शन ए, उन्नीस सौ पैंतीस!"
+  },
+  {
+   "cam": [
+    -10,
+    40,
+    1.15
+   ],
+   "flags": {
+    "India": "in",
+    "Canada": "ca"
+   },
+   "emoji": "🤝",
+   "emoji_xy": [
+    540,
+    1170
+   ],
+   "emoji_size": 220,
+   "text": [
+    "Canada: India में *$250 billion*",
+    "FDI, अगले 15 साल में"
+   ],
+   "text_y": 200,
+   "big": "CANADA FDI",
+   "big_y": 1430,
+   "spoken": "ट्रेड डील के तहत, कनाडा ने पंद्रह साल में, इंडिया में ढाई सौ अरब डॉलर एफ़ डी आई का वादा किया!"
+  },
+  {
+   "cam": [
+    77,
+    30.5,
+    11
+   ],
+   "flags": {
+    "India": "in"
+   },
+   "pins": [
+    [
+     74.86,
+     32.73,
+     "Jammu"
+    ],
+    [
+     74.8,
+     34.08,
+     "Srinagar"
+    ]
+   ],
+   "emoji": "🚄",
+   "emoji_xy": [
+    840,
+    1150
+   ],
+   "emoji_size": 220,
+   "text": [
+    "Jammu–Srinagar",
+    "तीसरी *Vande Bharat* शुरू"
+   ],
+   "text_y": 200,
+   "big": "VANDE BHARAT",
+   "big_y": 1430,
+   "spoken": "जम्मू से श्रीनगर के बीच, तीसरी वंदे भारत ट्रेन शुरू हो गई!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    7
+   ],
+   "flags": {
+    "India": "in"
+   },
+   "emoji": "📊",
+   "emoji_xy": [
+    810,
+    1150
+   ],
+   "emoji_size": 220,
+   "text": [
+    "SEBI: Exchanges और brokers",
+    "*IPO GMP* नहीं दिखाएंगे"
+   ],
+   "text_y": 200,
+   "big": "IPO GMP",
+   "big_y": 1430,
+   "spoken": "सेबी ने कहा, स्टॉक एक्सचेंज और ब्रोकर्स, आई पी ओ का ग्रे मार्केट प्रीमियम नहीं दिखाएंगे!"
+  },
+  {
+   "cam": [
+    137,
+    37,
+    10
+   ],
+   "flags": {
+    "Japan": "jp"
+   },
+   "emoji": "🛡️",
+   "emoji_xy": [
+    300,
+    1150
+   ],
+   "emoji_size": 220,
+   "text": [
+    "Japan की नई *security*",
+    "strategy मंज़ूर"
+   ],
+   "text_y": 200,
+   "big": "JAPAN DEFENCE",
+   "big_y": 1430,
+   "spoken": "जापान ने नई सिक्योरिटी स्ट्रैटेजी मंज़ूर की, लंबे संघर्ष की तैयारी के लिए!"
+  },
+  {
+   "cam": [
+    28,
+    48.5,
+    8
+   ],
+   "flags": {
+    "Ukraine": "ua",
+    "Moldova": "md"
+   },
+   "emoji": "🇪🇺",
+   "emoji_xy": [
+    300,
+    1180
+   ],
+   "emoji_size": 200,
+   "text": [
+    "Hungary ने *veto* हटाया",
+    "Ukraine की *EU* राह आसान"
+   ],
+   "text_y": 200,
+   "big": "EU TALKS",
+   "big_y": 1430,
+   "spoken": "हंगरी ने वीटो हटाया, अब यूक्रेन और मोल्दोवा की, ई यू बातचीत आगे बढ़ेगी!"
+  },
+  {
+   "kind": "quiz",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "q_lines": [
+    "UN की *UNIFIL* force",
+    "किस देश में तैनात है?"
+   ],
+   "options": [
+    "Lebanon",
+    "Syria",
+    "Jordan",
+    "Cyprus"
+   ],
+   "answer": 0,
+   "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+  },
+  {
+   "kind": "follow",
+   "cam": [
+    80,
+    23,
+    4
+   ],
+   "text": [
+    "बाकी *2* ख़बरें caption में",
+    "उस दोस्त को *भेजो*"
+   ],
+   "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+  },
+  {
+   "kind": "end",
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "text": [
+    "मिलते हैं *कल!*"
+   ],
+   "sub": "रोज़ 1 PM और 7:30 PM",
+   "next": {
+    "label": "अगली reel  •  कल 1 PM",
+    "topic": "GI Tag क्या है?"
+   },
+   "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे, जी आई टैग क्या है, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!"
+  }
+ ],
+ "gemini_model": "gemini-3.8-flash-tts"
+}
