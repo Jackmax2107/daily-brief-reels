@@ -1,0 +1,284 @@
+{
+ "output": "/home/claude/daily-brief-reels/demo/demo-story-repo-rate.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "19 DEC 2026",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "scenes": [
+  {
+   "cam": [
+    80,
+    23,
+    6
+   ],
+   "hl": {
+    "India": "gold"
+   },
+   "text": [
+    "आपकी *EMI* बढ़ सकती है!"
+   ],
+   "text_y": 230,
+   "text_size": 84,
+   "num": {
+    "to": 6,
+    "dec": 2,
+    "suffix": "%",
+    "label": "अब *Repo Rate*",
+    "y": 1120,
+    "size": 240
+   },
+   "spoken": "आपकी ई एम आई बढ़ सकती है! वजह है, रेपो रेट!"
+  },
+  {
+   "kind": "brand",
+   "cam": [
+    80,
+    22,
+    1.6
+   ],
+   "text": [
+    "आज का topic: *Repo* *Rate*"
+   ],
+   "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!"
+  },
+  {
+   "kind": "answer",
+   "q": "India का Net Zero लक्ष्य किस साल तक है?",
+   "answer": "D)  2070",
+   "note": "COP26 (2021) में India ने ये लक्ष्य रखा",
+   "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन डी, दो हज़ार सत्तर!"
+  },
+  {
+   "cam": [
+    74,
+    20,
+    9
+   ],
+   "hl": {
+    "India": "gold"
+   },
+   "pins": [
+    [
+     72.83,
+     18.93,
+     "RBI, Mumbai"
+    ]
+   ],
+   "text": [
+    "*RBI* banks को",
+    "जिस दर पर उधार देता है"
+   ],
+   "text_y": 190,
+   "text_size": 80,
+   "spoken": "रेपो रेट वो ब्याज दर है, जिस पर आर बी आई बैंकों को कम समय के लिए उधार देता है!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "dim": 0.55,
+   "text": [
+    "Repo *बढ़ा* तो..."
+   ],
+   "text_y": 520,
+   "text_size": 90,
+   "chips": [
+    "Loan महंगा",
+    "EMI बढ़ी",
+    "खर्च घटा",
+    "महंगाई पर लगाम"
+   ],
+   "chips_y": 860,
+   "spoken": "रेपो बढ़ा, तो लोन महंगा, ई एम आई बढ़ी, और महंगाई पर लगाम!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "dim": 0.55,
+   "text": [
+    "Repo *घटा* तो..."
+   ],
+   "text_y": 520,
+   "text_size": 90,
+   "chips": [
+    "Loan सस्ता",
+    "EMI घटी",
+    "खर्च बढ़ा",
+    "Growth तेज़"
+   ],
+   "chips_y": 860,
+   "spoken": "और रेपो घटा, तो लोन सस्ता, और इकॉनमी को रफ़्तार!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "dim": 0.6,
+   "text": [
+    "Repo के साथ *SDF* भी"
+   ],
+   "text_y": 360,
+   "text_size": 76,
+   "bars": [
+    [
+     "MSF",
+     6.25,
+     "white"
+    ],
+    [
+     "Repo",
+     6.0,
+     "gold"
+    ],
+    [
+     "SDF",
+     5.75,
+     "white"
+    ]
+   ],
+   "bar_unit": "%",
+   "spoken": "एस डी एफ़ वो दर है, जिस पर आर बी आई बैंकों का बचा पैसा अपने पास रखता है!",
+   "bar_dec": 2
+  },
+  {
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "dim": 0.55,
+   "text": [
+    "कौन तय करता है?",
+    "RBI की *MPC*"
+   ],
+   "text_y": 480,
+   "text_size": 86,
+   "chips": [
+    "6 सदस्य",
+    "हर 2 महीने meeting",
+    "Governor: Sanjay Malhotra"
+   ],
+   "chips_y": 900,
+   "spoken": "ये फ़ैसला आर बी आई की छह सदस्यों वाली, मॉनेटरी पॉलिसी कमेटी लेती है!"
+  },
+  {
+   "cam": [
+    80,
+    23,
+    6
+   ],
+   "hl": {
+    "India": "gold"
+   },
+   "dim": 0.4,
+   "text": [
+    "4 Dec: *0.50%* बढ़कर"
+   ],
+   "text_y": 330,
+   "text_size": 80,
+   "num": {
+    "to": 6,
+    "dec": 2,
+    "suffix": "%",
+    "label": "India का *Repo Rate*",
+    "y": 760,
+    "size": 280
+   },
+   "spoken": "चार दिसंबर को, आर बी आई ने रेपो रेट आधा परसेंट बढ़ाकर, छह परसेंट कर दिया!"
+  },
+  {
+   "cam": [
+    12,
+    48,
+    4.2
+   ],
+   "hl": {
+    "Germany": "gold",
+    "France": "gold",
+    "Italy": "gold",
+    "Spain": "gold",
+    "Netherlands": "gold",
+    "Belgium": "gold",
+    "Austria": "gold",
+    "Portugal": "gold",
+    "Greece": "gold",
+    "Ireland": "gold",
+    "Finland": "gold",
+    "Slovakia": "gold",
+    "Slovenia": "gold",
+    "Estonia": "gold",
+    "Latvia": "gold",
+    "Lithuania": "gold",
+    "Luxembourg": "gold",
+    "Croatia": "gold",
+    "Cyprus": "gold",
+    "Malta": "gold",
+    "Bulgaria": "gold"
+   },
+   "text": [
+    "ताज़ा उदाहरण: *Europe*",
+    "ECB rate *2.75%*"
+   ],
+   "text_y": 1330,
+   "text_size": 80,
+   "spoken": "यूरोप में भी, ई सी बी ने ब्याज दर बढ़ाकर, दो दशमलव सात पाँच परसेंट कर दी!"
+  },
+  {
+   "kind": "quiz",
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "q_lines": [
+    "RBI की *स्थापना*",
+    "किस साल हुई?"
+   ],
+   "options": [
+    "1935",
+    "1947",
+    "1950",
+    "1969"
+   ],
+   "answer": 0,
+   "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+  },
+  {
+   "kind": "follow",
+   "cam": [
+    80,
+    23,
+    3
+   ],
+   "text": [
+    "*सेव* करो, और",
+    "उस दोस्त को *भेजो*"
+   ],
+   "spoken": "सेव करो, और उस दोस्त को भेजो जिसे लोन लेना है!"
+  },
+  {
+   "kind": "end",
+   "cam": [
+    80,
+    23,
+    2
+   ],
+   "text": [
+    "शाम *7:30* बजे",
+    "मिलते हैं!"
+   ],
+   "sub": "रोज़ 1 PM और 7:30 PM",
+   "next": {
+    "label": "अगली reel  •  आज 7:30 PM",
+    "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+   },
+   "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!"
+  }
+ ]
+}

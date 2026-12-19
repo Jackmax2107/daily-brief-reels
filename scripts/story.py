@@ -283,7 +283,7 @@ def frame(fi):
             kk = ease((tt - 0.5 - j * 0.12) / 0.45)
             if kk <= 0: continue
             ang = 2 * math.pi * j / n_ + t * ob.get("spin", 0.25) - math.pi / 2
-            bx = cpx[0] + R * math.cos(ang); by = cpx[1] + R * math.sin(ang); sz = int(128 * (0.6 + 0.4 * kk))
+            bx = cpx[0] + R * math.cos(ang); by = cpx[1] + R * math.sin(ang); sz = int(ob.get("size", 150) * (0.6 + 0.4 * kk))
             card = Image.new("RGBA", (sz, sz), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
             cd.rounded_rectangle([0, 0, sz - 1, sz - 1], radius=sz // 4, fill=(150, 120, 255, int(120 * kk)), outline=(255, 255, 255, int(150 * kk)), width=3)
             ei = emoji_img(ic, int(sz * 0.6)); ei = ei.crop(ei.getbbox()) if ei.getbbox() else ei
@@ -291,7 +291,7 @@ def frame(fi):
             ov.alpha_composite(card, (int(bx - sz / 2), int(by - sz / 2)))
             lab = ob.get("labels", [None] * n_)[j] if ob.get("labels") else None
             if lab and kk > 0.5:
-                fl = font("hi" if isdeva(lab) else "bold", 30); lw_ = fl.getlength(lab)
+                fl = font("hib" if isdeva(lab) else "bold", 40); lw_ = fl.getlength(lab)
                 d.text((bx - lw_ / 2 + 2, by + sz / 2 + 10), lab, font=fl, fill=(0, 0, 0, 160))
                 d.text((bx - lw_ / 2, by + sz / 2 + 8), lab, font=fl, fill=WHITE + (int(255 * kk),))
     ln = s.get("line")
