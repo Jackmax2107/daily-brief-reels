@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-19-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "19 DEC 2026",
+ "series": "QUICK NEWS  |  19 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "3 CR",
+  "full": "3 करोड़ Aadhaar बंद कर दिए!",
+  "spoken": "तीन करोड़ आधार नंबर बंद! किसके?"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "3 करोड़ Aadhaar बंद",
+   "sub": "गुज़र चुके लोगों के नंबर, misuse रोकने को",
+   "color": "orange",
+   "spoken": "यू आई डी ए आई ने, गुज़र चुके लोगों के तीन करोड़ से ज़्यादा आधार नंबर बंद कर दिए!"
+  },
+  {
+   "head": "TikTok पर भारी fine",
+   "sub": "EU: 1.91 billion euro, addictive design",
+   "color": "blue",
+   "spoken": "यूरोपियन यूनियन ने टिकटॉक पर, एक दशमलव नौ एक बिलियन यूरो का जुर्माना लगाया!"
+  },
+  {
+   "head": "Desi green fuel",
+   "sub": "Air India Delhi-London, Panipat का SAF",
+   "color": "green",
+   "spoken": "एयर इंडिया ने, भारत में बने ग्रीन फ़्यूल से, पहली इंटरनेशनल फ़्लाइट दिल्ली से लंदन उड़ाई!"
+  },
+  {
+   "head": "Japan: rate 1.5%",
+   "sub": "Bank of Japan, 1995 के बाद सबसे ऊँचा",
+   "color": "pink",
+   "spoken": "बैंक ऑफ़ जापान ने ब्याज दर डेढ़ परसेंट कर दी, इकतीस साल में सबसे ज़्यादा!"
+  },
+  {
+   "head": "India-US पनडुब्बी pact",
+   "sub": "Submarine rescue में एक-दूसरे की मदद",
+   "color": "blue",
+   "spoken": "भारत और अमेरिका की नेवी, अब पनडुब्बी रेस्क्यू में, एक दूसरे की मदद करेंगी!"
+  }
+ ],
+ "quiz": {
+  "q": "European Union में अभी कितने सदस्य देश हैं?",
+  "options": [
+   "25",
+   "27",
+   "28",
+   "30"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे, जी आई टैग क्या है, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "GI Tag क्या है?"
+  }
+ },
+ "prev_answer": {
+  "q": "RBI की स्थापना किस साल हुई?",
+  "answer": "A)  1935",
+  "note": "RBI Act 1934 के तहत 1 April 1935 को बना",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, उन्नीस सौ पैंतीस!"
+ }
+}
