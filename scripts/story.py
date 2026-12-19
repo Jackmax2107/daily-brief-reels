@@ -110,6 +110,28 @@ for gy in range(0, H, 90): cv2.line(GRID, (0, gy), (W, gy), (40, 70, 190), 1, cv
 BG0 = cv2.addWeighted(BG0, 0.86, GRID, 0.14, 0)
 
 LAND = (52, 96, 214); EDGE = (118, 156, 240)
+# per-scene colour themes: (centre RGB, edge RGB, land, edge-line)
+THEMES = {"navy": None,
+          "purple": ((92, 40, 150), (26, 10, 60), (196, 90, 120), (240, 150, 175)),
+          "blue": ((30, 80, 210), (6, 20, 90), (70, 120, 230), (160, 195, 255)),
+          "orange": ((255, 170, 60), (200, 90, 10), (235, 120, 40), (255, 205, 150)),
+          "green": ((20, 120, 90), (4, 40, 30), (40, 150, 110), (150, 230, 190)),
+          "red": ((150, 30, 40), (50, 8, 14), (190, 70, 80), (250, 160, 160))}
+THEME_BG = {"navy": (BG0, LAND, EDGE)}
+for _n, _v in THEMES.items():
+    if _v is None: continue
+    c0, c1, ld, ed = _v; k_ = np.clip(r * 1.6, 0, 1)[..., None]
+    b_ = (np.array(c0) * (1 - k_) + np.array(c1) * k_).astype(np.uint8)
+    g_ = b_.copy()
+    for gx in range(0, W, 90): cv2.line(g_, (gx, 0), (gx, H), tuple(int(min(255, v * 1.35 + 12)) for v in c0), 1, cv2.LINE_AA)
+    for gy in range(0, H, 90): cv2.line(g_, (0, gy), (W, gy), tuple(int(min(255, v * 1.35 + 12)) for v in c0), 1, cv2.LINE_AA)
+    THEME_BG[_n] = (cv2.addWeighted(b_, 0.88, g_, 0.12, 0), ld, ed)
+def theme_mix(a, b, k):
+    A = THEME_BG.get(a, THEME_BG["navy"]); B = THEME_BG.get(b, THEME_BG["navy"])
+    if a == b or k >= 1: return B
+    bg = cv2.addWeighted(A[0], 1 - k, B[0], k, 0)
+    lerp = lambda x, y: tuple(int(x[i] + (y[i] - x[i]) * k) for i in range(3))
+    return bg, lerp(A[1], B[1]), lerp(A[2], B[2])
 def cam_xform(cam):
     lon0, lat0, z = cam
     s = W / 360.0 * z                                            # px per degree (longitude)
@@ -117,8 +139,9 @@ def cam_xform(cam):
 def to_px(lon, lat, cam):
     lon0, m0, s = cam_xform(cam)
     return np.stack([(np.asarray(lon) - lon0) * s + W / 2, -(merc(np.asarray(lat)) - m0) * s + H * 0.47], -1)
-def draw_map(cam, hl, hl_amt, dim):
-    img = BG0.copy()
+def draw_map(cam, hl, hl_amt, dim, th=None):
+    bgimg, LAND, EDGE = th if th else THEME_BG["navy"]
+    img = bgimg.copy()
     lon0, m0, s = cam_xform(cam)
     key = "hi" if s > 9 else "lo"
     land = np.zeros((H, W), np.uint8); glow = np.zeros((H // 4, W // 4, 3), np.float32)
@@ -142,6 +165,16 @@ def draw_map(cam, hl, hl_amt, dim):
         img = cv2.add(img, cv2.resize(np.clip(glow * 0.9, 0, 255).astype(np.uint8), (W, H)))
     if dim > 0: img = (img.astype(np.float32) * (1 - 0.65 * dim)).astype(np.uint8)
     return img
+
+EMO = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+_emc = {}
+def emoji_img(ch, size):
+    k_ = (ch, size)
+    if k_ not in _emc:
+        im = Image.new("RGBA", (160, 160)); ImageDraw.Draw(im).text((10, 10), ch, font=EMO, embedded_color=True)
+        bb = im.getbbox(); im = im.crop(bb) if bb else im; s_ = size / max(im.size)
+        _emc[k_] = im.resize((max(1, int(im.width * s_)), max(1, int(im.height * s_))), Image.LANCZOS)
+    return _emc[k_]
 
 def lerp_cam(a, b, k):
     k = easeio(k)
@@ -202,7 +235,9 @@ def frame(fi):
     hl_amt = 1.0 if hl == prev_hl else ease((tt - 0.3) / 0.6)
     dim = s.get("dim", 0.0)
     if k in ("brand", "quiz", "follow", "end", "answer"): dim = max(dim, 0.75)
-    img = draw_map(cam, hl, hl_amt, dim)
+    th_now = s.get("theme", "navy"); th_prev = T[i - 1]["s"].get("theme", "navy") if i > 0 else th_now
+    img = draw_map(cam, hl, hl_amt, dim, theme_mix(th_prev, th_now, ease(tt / 0.6)))
+    blocks_px = []
     # arcs (drawn progressively)
     for j, (a, b) in enumerate(s.get("arcs", [])):
         pa = to_px(*a, cam); pb = to_px(*b, cam)
@@ -213,6 +248,17 @@ def frame(fi):
         pts = ((1 - ts) ** 2 * pa + 2 * (1 - ts) * ts * mid + ts ** 2 * pb).astype(np.int32)
         cv2.polylines(img, [pts], False, (190, 220, 255), 3, cv2.LINE_AA)
         cv2.circle(img, tuple(pts[-1]), 7, CREAM, -1, cv2.LINE_AA)
+        for bf in s.get("blocks", {}).get(str(j), []):
+            if kk >= bf:
+                tb = bf; q = (1 - tb) ** 2 * pa + 2 * (1 - tb) * tb * mid + tb ** 2 * pb; blocks_px.append(q)
+    ob = s.get("orbit")
+    if ob:
+        cpx = to_px(*ob["at"], cam); R = ob.get("r", 280); kk = ease((tt - 0.3) / 0.6)
+        if kk > 0:
+            o2 = img.copy()
+            cv2.circle(o2, tuple(int(v) for v in cpx), int(R * (0.8 + 0.2 * kk)), (255, 95, 80), 4, cv2.LINE_AA)
+            cv2.circle(o2, tuple(int(v) for v in cpx), int(R * 1.08), (255, 95, 80), 2, cv2.LINE_AA)
+            img = cv2.addWeighted(o2, 0.75 * kk, img, 1 - 0.75 * kk, 0)
     for (lon, lat, lab) in s.get("pins", []):
         p = to_px(lon, lat, cam).astype(int); kk = ease((tt - 0.5) / 0.5)
         if kk > 0:
@@ -229,6 +275,42 @@ def frame(fi):
             d.rounded_rectangle([bx, by, bx + w, by + 64], radius=32, fill=(10, 20, 60, int(220 * kk)), outline=CREAM + (int(255 * kk),), width=2)
             d.text((bx + 20, by + 8), lab, font=f, fill=WHITE + (int(255 * kk),))
 
+    for q in blocks_px:
+        bi = emoji_img("🚫", 84); ov.alpha_composite(bi, (int(q[0] - bi.width / 2), int(q[1] - bi.height / 2)))
+    if ob:
+        icons = ob.get("icons", []); n_ = max(1, len(icons)); R = ob.get("r", 280)
+        for j, ic in enumerate(icons):
+            kk = ease((tt - 0.5 - j * 0.12) / 0.45)
+            if kk <= 0: continue
+            ang = 2 * math.pi * j / n_ + t * ob.get("spin", 0.25) - math.pi / 2
+            bx = cpx[0] + R * math.cos(ang); by = cpx[1] + R * math.sin(ang); sz = int(128 * (0.6 + 0.4 * kk))
+            card = Image.new("RGBA", (sz, sz), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+            cd.rounded_rectangle([0, 0, sz - 1, sz - 1], radius=sz // 4, fill=(150, 120, 255, int(120 * kk)), outline=(255, 255, 255, int(150 * kk)), width=3)
+            ei = emoji_img(ic, int(sz * 0.6)); ei = ei.crop(ei.getbbox()) if ei.getbbox() else ei
+            card.alpha_composite(ei, ((sz - ei.width) // 2, (sz - ei.height) // 2))
+            ov.alpha_composite(card, (int(bx - sz / 2), int(by - sz / 2)))
+            lab = ob.get("labels", [None] * n_)[j] if ob.get("labels") else None
+            if lab and kk > 0.5:
+                fl = font("hi" if isdeva(lab) else "bold", 30); lw_ = fl.getlength(lab)
+                d.text((bx - lw_ / 2 + 2, by + sz / 2 + 10), lab, font=fl, fill=(0, 0, 0, 160))
+                d.text((bx - lw_ / 2, by + sz / 2 + 8), lab, font=fl, fill=WHITE + (int(255 * kk),))
+    ln = s.get("line")
+    if ln:
+        vals = ln["values"]; x0_, x1_ = 110, W - 110; y0_ = ln.get("y", 1300); hh_ = ln.get("h", 420)
+        lo, hi = min(vals), max(vals); n_ = len(vals)
+        pts = [(x0_ + (x1_ - x0_) * i_ / (n_ - 1), y0_ - (v - lo) / max(1e-9, hi - lo) * hh_) for i_, v in enumerate(vals)]
+        kk = ease((tt - 0.3) / max(0.8, x["voice"] * 0.7)); m = max(2, int(1 + kk * (n_ - 1)))
+        part = pts[:m]
+        if kk > 0:
+            fr = (kk * (n_ - 1)) - (m - 1)
+            d.polygon(part + [(part[-1][0], y0_), (part[0][0], y0_)], fill=(255, 255, 255, 40))
+            d.line(part, fill=ln.get("color", (25, 20, 30)) + (255,), width=8, joint="curve")
+            d.line([(x0_, y0_ + 4), (x1_, y0_ + 4)], fill=(255, 255, 255, 90), width=2)
+            ex, ey = part[-1]; d.ellipse([ex - 14, ey - 14, ex + 14, ey + 14], fill=ln.get("color", (25, 20, 30)) + (255,))
+            if ln.get("end_label") and kk >= 1:
+                fe = font("bold", 46); d.text((ex - fe.getlength(ln["end_label"]) - 20, ey - 80), ln["end_label"], font=fe, fill=WHITE + (255,))
+            for (lx, lt) in ln.get("xlabels", []):
+                fx = font("bold", 30); px_ = x0_ + (x1_ - x0_) * lx; d.text((px_ - fx.getlength(lt) / 2, y0_ + 18), lt, font=fx, fill=WHITE + (200,))
     if k == "brand":
         e = ease(tt / 0.5); sc = 1.25 - 0.25 * e
         fb = font("black", int(118 * sc)); txt = "THE DAILY BRIEF"
