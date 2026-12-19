@@ -445,6 +445,25 @@ def frame(fi):
         d.ellipse([x0 + 22, y0 + 22, x0 + 36, y0 + 36], fill=(255, 255, 255, int(bl * e)))
         d.text((x0 + 42, y0 + 13), "LIVE", font=font("bold", 26), fill=WHITE + (int(255 * e),))
         d.text((x0 + 120, y0 + 12), lab, font=fL, fill=WHITE + (int(255 * e),))
+    ch = s.get("chapter")
+    if ch:
+        cur, tot = [int(v) for v in ch.split("/")]; LIME = (205, 255, 60)
+        x0 = 80; segw = (W - 160 - (tot - 1) * 12) / tot; y0 = 112
+        for j in range(tot):
+            xs = x0 + j * (segw + 12)
+            fill = 1.0 if j < cur - 1 else (min(1, tt / 0.6) if j == cur - 1 else 0)
+            d.rounded_rectangle([xs, y0, xs + segw, y0 + 10], radius=5, fill=(255, 255, 255, 70))
+            if fill > 0: d.rounded_rectangle([xs, y0, xs + segw * fill, y0 + 10], radius=5, fill=LIME + (255,))
+        lab = f"{cur:02d} / {tot:02d}"; fL = font("bold", 30)
+        d.text((x0, y0 + 22), lab, font=fL, fill=LIME + (255,))
+        if s.get("chapter_name"):
+            nm = s["chapter_name"]; fN = font("bold", 30)
+            d.text((W - 80 - fN.getlength(nm), y0 + 22), nm, font=fN, fill=(255, 255, 255, 200))
+    if s.get("rehook"):
+        kk = ease((tt - 0.05) / 0.35); rh = s["rehook"]; fR = font("hib" if isdeva(rh) else "black", 70)
+        rw = fR.getlength(rh) + 60; rx = (W - rw) / 2; ry = 1260
+        d.rounded_rectangle([rx, ry, rx + rw, ry + 104], radius=52, fill=(205, 255, 60, int(240 * kk)))
+        d.text((rx + 30, ry + 8), rh, font=fR, fill=(15, 15, 15, int(255 * kk)))
     em = s.get("emoji")
     if em:
         kk = easeback((tt - 0.35) / 0.5)
