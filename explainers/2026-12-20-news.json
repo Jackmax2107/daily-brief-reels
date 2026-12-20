@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-20-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "20 DEC 2026",
+ "series": "QUICK NEWS  |  20 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "KIDS",
+  "full": "बच्चों के Social Media पर नियम!",
+  "spoken": "बच्चों के सोशल मीडिया पर नए नियम! क्या बदलेगा?"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "बच्चों का Social Media",
+   "sub": "NCPCR draft: रात में notifications बंद",
+   "color": "orange",
+   "spoken": "एन सी पी सी आर के ड्राफ़्ट में, बच्चों के अकाउंट पर रात में नोटिफ़िकेशन बंद, और एल्गोरिदम वाली फ़ीड भी बंद!"
+  },
+  {
+   "head": "UN को नया चीफ़ नहीं",
+   "sub": "11 बार voting fail, अब caretaker चीफ़",
+   "color": "blue",
+   "spoken": "सिक्योरिटी काउंसिल नया यू एन सेक्रेटरी जनरल नहीं चुन पाई, अब केयरटेकर चीफ़ की तैयारी!"
+  },
+  {
+   "head": "Surya Ghar: नए form बंद",
+   "sub": "1 करोड़ registration की limit, आवेदन रुके",
+   "color": "green",
+   "spoken": "पी एम सूर्य घर योजना में, एक करोड़ रजिस्ट्रेशन की लिमिट के चलते, नए आवेदन फ़िलहाल बंद!"
+  },
+  {
+   "head": "Trump की Korea को धमकी",
+   "sub": "Deal नहीं तो US सैनिक वापस",
+   "color": "pink",
+   "spoken": "ट्रंप ने साउथ कोरिया से कहा, ट्रेड और ख़र्च पर डील करो, वरना अमेरिकी सैनिक वापस बुला सकते हैं!"
+  },
+  {
+   "head": "Green पैसे की परिभाषा",
+   "sub": "FinMin: Climate Finance Taxonomy जारी",
+   "color": "blue",
+   "spoken": "वित्त मंत्रालय ने क्लाइमेट फ़ाइनेंस टैक्सोनॉमी जारी की, यानी कौन सा निवेश सच में ग्रीन है, ये तय होगा!"
+  }
+ ],
+ "quiz": {
+  "q": "UN के मौजूदा Secretary-General किस देश से हैं?",
+  "options": [
+   "Portugal",
+   "Spain",
+   "Brazil",
+   "Italy"
+  ],
+  "answer": 0,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "India की GI Registry कहाँ है?",
+  "answer": "A)  Chennai",
+  "note": "IP Office, Guindy, Chennai में",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, चेन्नई!"
+ }
+}
