@@ -323,7 +323,66 @@ def frame(fi):
             rr = int(10 + 30 * ((t * 1.2) % 1)); al = 1 - ((t * 1.2) % 1)
             ov = img.copy(); cv2.circle(ov, tuple(p), rr, (255, 90, 80), 3, cv2.LINE_AA); img = cv2.addWeighted(ov, al * kk, img, 1 - al * kk, 0)
             cv2.circle(img, tuple(p), 11, (255, 90, 80), -1, cv2.LINE_AA); cv2.circle(img, tuple(p), 11, (255, 255, 255), 2, cv2.LINE_AA)
+    # trade/supply routes: glowing dashed curve drawn progressively, with an icon travelling along it
+    for j, r in enumerate(s.get("routes", [])):
+        pa = to_px(*r["from"], cam); pb = to_px(*r["to"], cam)
+        mid = (pa + pb) / 2 + np.array([-(pb - pa)[1], (pb - pa)[0]]) * r.get("bend", 0.18)
+        kk = ease((tt - 0.4 - j * 0.15) / 1.0)
+        if kk <= 0: continue
+        n = 120; ts = np.linspace(0, 1, n)[:, None]
+        curve = (1 - ts) ** 2 * pa + 2 * (1 - ts) * ts * mid + ts ** 2 * pb
+        col = tuple(r.get("color", (120, 255, 120)))
+        m = int(n * kk); glow = np.zeros_like(img)
+        cv2.polylines(glow, [curve[:max(2, m)].astype(np.int32)], False, col, 14, cv2.LINE_AA)
+        glow = cv2.GaussianBlur(glow, (0, 0), 7); img = cv2.add(img, (glow * 0.8).astype(np.uint8))
+        off = int(t * 18) % 12
+        for q in range(off // 4, max(2, m) - 1, 3):
+            a_, b_ = curve[q].astype(int), curve[min(q + 1, m - 1)].astype(int)
+            cv2.line(img, tuple(a_), tuple(b_), (235, 255, 235), 4, cv2.LINE_AA)
+        cv2.circle(img, tuple(curve[0].astype(int)), 9, col, -1, cv2.LINE_AA)
+        if kk >= 1: cv2.circle(img, tuple(curve[-1].astype(int)), 9, col, -1, cv2.LINE_AA)
     im = Image.fromarray(img).convert("RGBA"); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    # country "flag face" badges: round flag with eyes + name pill, bobbing gently
+    for j, b in enumerate(s.get("badges", [])):
+        lon, lat, code, lab = b[:4]
+        kk = easeback(min(1, max(0, (tt - 0.35 - j * 0.15) / 0.5)))
+        if kk <= 0: continue
+        p = to_px(lon, lat, cam); R = int(92 * kk)
+        if R < 6: continue
+        cx_, cy_ = int(p[0]), int(p[1] + 10 * np.sin(t * 2.4 + j))
+        fl = flag_img(code); hh_, ww_ = fl.shape[:2]; side = min(hh_, ww_)
+        cr = fl[(hh_ - side) // 2:(hh_ + side) // 2, (ww_ - side) // 2:(ww_ + side) // 2]
+        cr = Image.fromarray(cv2.resize(cr, (2 * R, 2 * R), interpolation=cv2.INTER_AREA)).convert("RGBA")
+        mk = Image.new("L", (2 * R, 2 * R), 0); ImageDraw.Draw(mk).ellipse([0, 0, 2 * R - 1, 2 * R - 1], fill=255)
+        d.ellipse([cx_ - R - 10, cy_ - R - 4, cx_ + R + 10, cy_ + R + 16], fill=(0, 0, 0, 90))
+        ov.paste(cr, (cx_ - R, cy_ - R), mk)
+        d.ellipse([cx_ - R, cy_ - R, cx_ + R, cy_ + R], outline=(255, 255, 255, 255), width=6)
+        # eyes (blink every few seconds), looking toward the route's far end if any
+        blink = ((t + j * 0.7) % 3.2) < 0.12
+        er = R * 0.2; ex = R * 0.32; ey = cy_ - R * 0.12
+        look = np.array(b[4]) if len(b) > 4 else np.array([0.0, 0.0])
+        for sx in (-1, 1):
+            exx = cx_ + sx * ex
+            if blink: d.line([exx - er, ey, exx + er, ey], fill=(20, 20, 20, 255), width=6); continue
+            d.ellipse([exx - er, ey - er * 1.2, exx + er, ey + er * 1.2], fill=(255, 255, 255, 255), outline=(20, 20, 20, 255), width=4)
+            pr = er * 0.5; px_ = exx + look[0] * er * 0.4; py_ = ey + look[1] * er * 0.4
+            d.ellipse([px_ - pr, py_ - pr, px_ + pr, py_ + pr], fill=(15, 15, 15, 255))
+            d.ellipse([px_ - pr * 0.35 + pr * 0.3, py_ - pr * 0.6, px_ + pr * 0.35 + pr * 0.3, py_ - pr * 0.0], fill=(255, 255, 255, 255))
+        if lab:
+            fL = font("bold", 30); lw = fL.getlength(lab) + 34; ly = cy_ + R + 14
+            d.rounded_rectangle([cx_ - lw / 2, ly, cx_ + lw / 2, ly + 46], radius=23, fill=(10, 14, 30, 230), outline=(255, 255, 255, 140), width=2)
+            d.text((cx_ - lw / 2 + 17, ly + 6), lab, font=fL, fill=(255, 255, 255, 255))
+    # moving icons on routes (after the line has drawn)
+    for j, r in enumerate(s.get("routes", [])):
+        if not r.get("icon"): continue
+        kk = (tt - 1.4 - j * 0.15) / 2.6
+        if kk <= 0: continue
+        u = kk % 1.0
+        pa = to_px(*r["from"], cam); pb = to_px(*r["to"], cam)
+        mid = (pa + pb) / 2 + np.array([-(pb - pa)[1], (pb - pa)[0]]) * r.get("bend", 0.18)
+        q = (1 - u) ** 2 * pa + 2 * (1 - u) * u * mid + u ** 2 * pb
+        ic = emoji_img(r["icon"], r.get("icon_size", 86))
+        ov.paste(ic, (int(q[0] - ic.width / 2), int(q[1] - ic.height / 2)), ic)
     prog = min(1.0, max(0.0, (tt - 0.15) / max(0.6, x["voice"] * 0.75)))
     for (lon, lat, lab) in s.get("pins", []):
         p = to_px(lon, lat, cam); kk = ease((tt - 0.7) / 0.5)
