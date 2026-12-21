@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-21-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "21 DEC 2026",
+ "series": "QUICK NEWS  |  21 DEC",
+ "gemini_model": "gemini-3.1-flash-tts-preview",
+ "hook": {
+  "word": "92 CR",
+  "full": "Bank से 92 करोड़ उड़ा लिए!",
+  "spoken": "एक बैंक से, बानवे करोड़ रुपये उड़ा लिए! कैसे?"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Bank पर Cyber Attack",
+   "sub": "Bank of Maharashtra के corporate खाते",
+   "color": "orange",
+   "spoken": "पुलिस के मुताबिक, बैंक ऑफ़ महाराष्ट्र के कॉर्पोरेट खातों से, पैसा सत्तावन बैंकों में भेज दिया गया!"
+  },
+  {
+   "head": "US Defence Bill अटका",
+   "sub": "Senate में 56-42, 60 votes चाहिए थे",
+   "color": "blue",
+   "spoken": "अमेरिका का सालाना डिफ़ेंस बिल सीनेट में अटक गया, पैंसठ साल का सिलसिला टूटा!"
+  },
+  {
+   "head": "Desi Trainer: Ankur",
+   "sub": "HTT-40 विमान कल IAF में, Tambaram",
+   "color": "green",
+   "spoken": "एयर फ़ोर्स में कल शामिल होगा, भारत में बना ट्रेनर विमान, अंकुर!"
+  },
+  {
+   "head": "Crude Oil 90 के पार",
+   "sub": "Tankers पर हमले, Brent $90 के ऊपर",
+   "color": "pink",
+   "spoken": "टैंकरों पर हमलों के बाद, कच्चा तेल नब्बे डॉलर प्रति बैरल के पार!"
+  },
+  {
+   "head": "संसद का Winter Session",
+   "sub": "21-30 Dec: 7 बैठकें, 6 नए bills",
+   "color": "blue",
+   "spoken": "संसद का विंटर सेशन आज से, सिर्फ़ सात बैठकें, और छह नए बिल!"
+  }
+ ],
+ "quiz": {
+  "q": "BRICS के New Development Bank का HQ कहाँ है?",
+  "options": [
+   "Beijing",
+   "Shanghai",
+   "Mumbai",
+   "Johannesburg"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "El Nino का Spanish में मतलब क्या है?",
+  "answer": "C)  छोटा लड़का",
+  "note": "South America के मछुआरों ने दिया नाम",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन सी, छोटा लड़का!"
+ }
+}
