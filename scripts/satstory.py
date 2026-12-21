@@ -35,7 +35,18 @@ vstart = src.index("# ---------------- voice ----------------"); vend = src.inde
 exec(src[vstart:vend])
 scenes = cfg["scenes"]
 texts = [s["spoken"] for s in scenes]
-parts = gemini_script(texts) if VOICE == "gemini" else None
+def _voiced(texts):
+    # scenes may carry their own Gemini voice ("voice": "Fenrir") for character dialogue
+    global GEM_VOICE
+    if not any(sc.get("voice") for sc in scenes): return gemini_script(texts)
+    base = GEM_VOICE; out = [None] * len(texts); groups = {}
+    for i, sc in enumerate(scenes): groups.setdefault(sc.get("voice", base), []).append(i)
+    for v, idx in groups.items():
+        GEM_VOICE = v; got = gemini_script([texts[i] for i in idx])
+        if got is None: GEM_VOICE = base; return None
+        for i, a in zip(idx, got): out[i] = a
+    GEM_VOICE = base; return out
+parts = _voiced(texts) if VOICE == "gemini" else None
 if parts is None:
     sys.exit("voice failed: no Gemini audio (check ~/.gemini_key quota)")
 print("voice used:", VOICE, flush=True)
@@ -347,12 +358,16 @@ def frame(fi):
         lon, lat, code, lab = b[:4]
         kk = easeback(min(1, max(0, (tt - 0.35 - j * 0.15) / 0.5)))
         if kk <= 0: continue
-        p = to_px(lon, lat, cam); R = int(92 * kk)
+        p = to_px(lon, lat, cam); R = int(s.get("badge_r", 92) * kk)
         if R < 6: continue
         cx_, cy_ = int(p[0]), int(p[1] + 10 * np.sin(t * 2.4 + j))
-        fl = flag_img(code); hh_, ww_ = fl.shape[:2]; side = min(hh_, ww_)
-        cr = fl[(hh_ - side) // 2:(hh_ + side) // 2, (ww_ - side) // 2:(ww_ + side) // 2]
-        cr = Image.fromarray(cv2.resize(cr, (2 * R, 2 * R), interpolation=cv2.INTER_AREA)).convert("RGBA")
+        if code.startswith("emo:"):
+            cr = Image.new("RGBA", (2 * R, 2 * R), (245, 245, 250, 255)); ei = emoji_img(code[4:], int(R * 1.5))
+            cr.alpha_composite(ei, (R - ei.width // 2, R - ei.height // 2 + int(R * 0.15)))
+        else:
+            fl = flag_img(code); hh_, ww_ = fl.shape[:2]; side = min(hh_, ww_)
+            cr = fl[(hh_ - side) // 2:(hh_ + side) // 2, (ww_ - side) // 2:(ww_ + side) // 2]
+            cr = Image.fromarray(cv2.resize(cr, (2 * R, 2 * R), interpolation=cv2.INTER_AREA)).convert("RGBA")
         mk = Image.new("L", (2 * R, 2 * R), 0); ImageDraw.Draw(mk).ellipse([0, 0, 2 * R - 1, 2 * R - 1], fill=255)
         d.ellipse([cx_ - R - 10, cy_ - R - 4, cx_ + R + 10, cy_ + R + 16], fill=(0, 0, 0, 90))
         ov.paste(cr, (cx_ - R, cy_ - R), mk)
@@ -368,6 +383,24 @@ def frame(fi):
             pr = er * 0.5; px_ = exx + look[0] * er * 0.4; py_ = ey + look[1] * er * 0.4
             d.ellipse([px_ - pr, py_ - pr, px_ + pr, py_ + pr], fill=(15, 15, 15, 255))
             d.ellipse([px_ - pr * 0.35 + pr * 0.3, py_ - pr * 0.6, px_ + pr * 0.35 + pr * 0.3, py_ - pr * 0.0], fill=(255, 255, 255, 255))
+        say = s.get("say")
+        if say and say.get("who", 0) == j and tt > 0.25:
+            sk = easeback(min(1, (tt - 0.25) / 0.35)); txt = say["text"]
+            fS = font("hib" if isdeva(txt) else "bold", s.get("say_size", 50)); lines = txt.split("\n")
+            bw = max(fS.getlength(l.replace("*", "")) for l in lines) + 70; bh = 66 * len(lines) + 44
+            bx = min(max(30, cx_ - bw / 2 + say.get("dx", 0)), W - 30 - bw); by = max(10, cy_ - R - 50 - bh + say.get("dy", 0))
+            bub = Image.new("RGBA", (int(bw) + 20, int(bh) + 60)); bd = ImageDraw.Draw(bub)
+            bd.rounded_rectangle([0, 0, bw, bh], radius=34, fill=(255, 255, 255, 250), outline=(20, 20, 20, 255), width=5)
+            tx = min(max(40, cx_ - bx), bw - 40)
+            bd.polygon([(tx - 26, bh - 4), (tx + 26, bh - 4), (tx, bh + 46)], fill=(255, 255, 255, 250), outline=(20, 20, 20, 255))
+            bd.rectangle([tx - 22, bh - 8, tx + 22, bh - 2], fill=(255, 255, 255, 250))
+            for li, l in enumerate(lines):
+                xx = 35
+                for wi, w_ in enumerate(l.split(" ")):
+                    hot = w_.startswith("*") and w_.endswith("*"); w2 = w_.strip("*") + " "
+                    bd.text((xx, 18 + li * 66), w2, font=fS, fill=(215, 30, 30, 255) if hot else (15, 15, 15, 255)); xx += fS.getlength(w2)
+            if sk < 1: bub = bub.resize((max(1, int(bub.width * sk)), max(1, int(bub.height * sk))))
+            ov.alpha_composite(bub, (int(bx + (bw * (1 - sk)) / 2), int(by + (bh * (1 - sk)))))
         if lab:
             fL = font("bold", 30); lw = fL.getlength(lab) + 34; ly = cy_ + R + 14
             d.rounded_rectangle([cx_ - lw / 2, ly, cx_ + lw / 2, ly + 46], radius=23, fill=(10, 14, 30, 230), outline=(255, 255, 255, 140), width=2)
@@ -545,6 +578,8 @@ def frame(fi):
                 y += int(sz0 * 1.12)
     # footer
     ff = font("bold", 30); d.text((50, H - 120), HANDLE, font=ff, fill=(200, 210, 240, 150))
+    if cfg.get("footnote"):
+        fn_ = font("bold", 26); ftx = cfg["footnote"]; d.text(((W - fn_.getlength(ftx)) / 2, H - 170), ftx, font=fn_, fill=(220, 225, 240, 170))
     dl = cfg.get("date_label", ""); d.text((W - 50 - ff.getlength(dl), H - 120), dl, font=ff, fill=(200, 210, 240, 150))
     # fade between scenes
     out = Image.alpha_composite(im, ov).convert("RGB")
