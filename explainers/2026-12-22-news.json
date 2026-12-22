@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-22-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "22 DEC 2026",
+ "series": "QUICK NEWS  |  22 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "1.35CR",
+  "full": "1.35 करोड़ health claims reject!",
+  "spoken": "पाँच साल में, एक करोड़ पैंतीस लाख हेल्थ क्लेम्स रिजेक्ट!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Health Claims Reject",
+   "sub": "FY22 से FY26: 1.35 करोड़ claims ठुकराए",
+   "color": "orange",
+   "spoken": "वित्त मंत्रालय के मुताबिक़, पाँच साल में हेल्थ इंश्योरेंस के एक करोड़ पैंतीस लाख क्लेम्स रिजेक्ट हुए!"
+  },
+  {
+   "head": "GST में राहत",
+   "sub": "Arrest power हटेगी, case limit 5 करोड़",
+   "color": "blue",
+   "spoken": "नए जी एस टी बिल्स में, अफ़सरों की गिरफ़्तारी की पावर हटाने का प्रस्ताव है!"
+  },
+  {
+   "head": "US में India वालों का सम्मान",
+   "sub": "House में Indian Americans पर resolution",
+   "color": "green",
+   "spoken": "अमेरिकी हाउस ने, इंडियन अमेरिकन्स के योगदान पर प्रस्ताव, सर्वसम्मति से पास किया!"
+  },
+  {
+   "head": "Protest पर रोक",
+   "sub": "Foreigners, OCI cardholders पर नया नियम",
+   "color": "pink",
+   "spoken": "अब विदेशी नागरिक और ओ सी आई कार्डधारक, भारत में सरकार विरोधी प्रोटेस्ट में शामिल नहीं हो सकेंगे!"
+  },
+  {
+   "head": "Coal पर 100% Tariff",
+   "sub": "US: anthracite import पर, 11 Jan से",
+   "color": "blue",
+   "spoken": "अमेरिका ने, बाहर से आने वाले एंथ्रासाइट कोयले पर, सौ परसेंट टैरिफ़ लगा दिया!"
+  }
+ ],
+ "quiz": {
+  "q": "India में GST किस साल लागू हुआ?",
+  "options": [
+   "2015",
+   "2016",
+   "2017",
+   "2018"
+  ],
+  "answer": 2,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "Uncertainty Principle किसने दिया?",
+  "answer": "B)  Werner Heisenberg",
+  "note": "Quantum physics का बुनियादी नियम",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, वर्नर हाइज़ेनबर्ग!"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-22.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "22 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "QUBIT",
+  "full": "अंतरिक्ष से भी ठंडा computer!",
+  "spoken": "एक कंप्यूटर, जिसे अंतरिक्ष से भी ठंडा रखना पड़ता है! क्यों?"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "title": "Quantum Computer क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Quantum Computer",
+   "sub": "Quantum physics के नियमों पर चलता है",
+   "color": "blue",
+   "spoken": "क्वांटम कंप्यूटर, क्वांटम फ़िज़िक्स के नियमों पर चलने वाला कंप्यूटर है!"
+  },
+  {
+   "head": "Bit नहीं, Qubit",
+   "sub": "Bit सिर्फ़ 0 या 1, Qubit दोनों का mix",
+   "color": "green",
+   "spoken": "आम बिट ज़ीरो या वन होता है, पर क्यूबिट, सुपरपोज़िशन में दोनों का मेल हो सकता है!"
+  },
+  {
+   "head": "इतना ठंडा क्यों?",
+   "sub": "Qubits नाज़ुक, absolute zero के क़रीब रखते",
+   "color": "orange",
+   "spoken": "क्यूबिट्स बहुत नाज़ुक होते हैं, इसलिए इन्हें अंतरिक्ष से भी ठंडा रखा जाता है!"
+  },
+  {
+   "head": "कहाँ काम आएगा?",
+   "sub": "दवाइयाँ, नए materials, climate, cyber security",
+   "color": "pink",
+   "spoken": "नई दवाइयाँ, नए मटीरियल्स, क्लाइमेट रिसर्च और साइबर सिक्योरिटी, सबमें!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "National Quantum Mission (2023): Rs 6,003 करोड़",
+   "ताज़ा उदाहरण: Andhra में desi 10-qubit quantum chip पेश"
+  ],
+  "spoken": "इंडिया ने दो हज़ार तेईस में, नेशनल क्वांटम मिशन शुरू किया! और अब आंध्र प्रदेश में, देसी दस क्यूबिट चिप पेश हुई!"
+ },
+ "quiz": {
+  "q": "Uncertainty Principle किसने दिया?",
+  "options": [
+   "Albert Einstein",
+   "Werner Heisenberg",
+   "Niels Bohr",
+   "Isaac Newton"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "Brent crude का नाम किस समुद्र के oilfield से है?",
+  "answer": "A)  North Sea",
+  "note": "Brent oilfield, UK के North Sea में",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, नॉर्थ सी!"
+ }
+}
