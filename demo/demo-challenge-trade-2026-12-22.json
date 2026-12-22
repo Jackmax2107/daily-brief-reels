@@ -1,0 +1,16 @@
+{"output": "/home/claude/daily-brief-reels/demo/demo-challenge-trade-2026-12-22.mp4",
+ "date_label": "22 DEC 2026", "footnote": "Facts: PTI, AIR, The Week",
+ "scenes": [
+  {"spoken": "छह दिन, तीन बड़ी deals! बताइए, ये देश मिलकर दुनिया की GDP का कितना हिस्सा हैं?",
+   "t1": "6 दिन, 3 DEALS", "t2": "GDP कितना?", "flags": [["us","USA"],["eu","EU"],["ca","Canada"]], "vis_y": 640,
+   "options": ["25%","50%"], "opt_y": 1000, "cap1": "भारत की trade hat-trick", "cap_y": 1250},
+  {"spoken": "द डेली ब्रीफ़ में आपका स्वागत है!", "kind": "brand", "t1": "THE DAILY", "t2": "BRIEF", "flags": [["in",""]], "vis_y": 760, "cap1": "रोज़ की ख़बर, आसान भाषा में", "cap_y": 1050},
+  {"spoken": "पिछले सवाल का जवाब: Brent crude का नाम North Sea के oilfield से है।", "kind": "answer", "t1": "पिछले सवाल का", "t2": "जवाब", "answer": "A) North Sea", "cap1": "Brent crude का नाम", "cap2": "North Sea oilfield से", "cap_y": 1050},
+  {"spoken": "पहले तारीखें देखिए। बारह दिसंबर Canada, चौदह दिसंबर अमेरिका, और सोलह दिसंबर European Union।", "t1": "3 DEALS", "t2": "6 दिन में", "flags": [["ca","12 Dec"],["us","14 Dec"],["eu","16 Dec"]], "vis_y": 700, "cap1": "Canada • USA • EU", "cap2": "तीनों के साथ समझौता", "cap_y": 1150},
+  {"spoken": "अपना जवाब लॉक कीजिए! पच्चीस या पचास प्रतिशत?", "kind": "lock", "t1": "LOCK YOUR", "t2": "ANSWER", "ring_y": 560, "options": ["25%","50%"], "opt_y": 900},
+  {"spoken": "सही जवाब है, लगभग पचास प्रतिशत! यानी दुनिया की आधी economy से भारत का नया रास्ता खुला।", "t1": "सही जवाब", "t2": "लगभग आधा!", "num": {"to": 50, "suffix": "%", "y": 560, "size": 320}, "cap1": "दुनिया की GDP का हिस्सा", "cap2": "USA + EU + Canada", "cap_y": 1050},
+  {"spoken": "आपको क्या फ़ायदा? कपड़ा, हीरे-जवाहरात, खेती और IT सेवाओं के लिए बड़े बाज़ार, यानी ज़्यादा export और नौकरियाँ।", "t1": "आपको क्या", "t2": "फ़ायदा?", "row": [["👕","कपड़ा"],["💎","जेवर"],["🌾","खेती"],["💻","IT"]], "vis_y": 720, "cap1": "बड़े बाज़ार = ज़्यादा export", "cap2": "और नई नौकरियाँ", "cap_y": 1100},
+  {"spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!", "kind": "quiz", "t1": "European Union में", "t2": "कितने देश?", "ring_y": 560, "options": ["25","27","28","30"], "opt_y": 900, "cap1": "जवाब कमेंट में लिखिए", "cap_y": 1150},
+  {"spoken": "ऐसे ही challenges के लिए follow कीजिए और दोस्तों को भेजिए!", "kind": "follow", "t1": "FOLLOW", "t2": "& SHARE", "row": [["❤️","Like"],["📤","Share"],["🔔","Follow"]], "vis_y": 760},
+  {"spoken": "आज शाम साढ़े सात बजे, दिन की बड़ी ख़बरें। मिलते हैं!", "kind": "end", "t1": "अगली reel", "t2": "आज 7:30 PM", "flags": [["in",""]], "vis_y": 760, "cap1": "दिन की बड़ी ख़बरें", "cap_y": 1050}
+ ]}
