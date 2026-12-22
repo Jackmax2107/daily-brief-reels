@@ -1,0 +1,303 @@
+{
+ "output": "/home/claude/daily-brief-reels/demo/demo-challenge-trade-2026-12-22-short.mp4",
+ "date_label": "22 DEC 2026",
+ "footnote": "Facts: PTI, AIR, The Week",
+ "scenes": [
+  {
+   "spoken": "छह दिन, तीन बड़ी deals! ये देश दुनिया की GDP का कितना हिस्सा हैं? पच्चीस या पचास प्रतिशत?",
+   "t1": "6 दिन, 3 DEALS",
+   "t2": "GDP कितना?",
+   "vis_y": 640,
+   "options": [
+    "25%",
+    "50%"
+   ],
+   "opt_y": 1120,
+   "cap1": "भारत की trade hat-trick",
+   "cap_y": 1330,
+   "globe": {
+    "rot": [
+     -70,
+     30
+    ],
+    "lat": 28,
+    "r": 340,
+    "y": 760,
+    "dur": 3.5,
+    "arcs": [
+     [
+      [
+       78,
+       22
+      ],
+      [
+       -98,
+       38
+      ]
+     ],
+     [
+      [
+       78,
+       22
+      ],
+      [
+       10,
+       50
+      ]
+     ],
+     [
+      [
+       78,
+       22
+      ],
+      [
+       -100,
+       58
+      ]
+     ]
+    ],
+    "pins": [
+     [
+      78,
+      22,
+      "in"
+     ],
+     [
+      -98,
+      38,
+      "us"
+     ],
+     [
+      10,
+      50,
+      "eu"
+     ],
+     [
+      -100,
+      58,
+      "ca"
+     ]
+    ]
+   }
+  },
+  {
+   "spoken": "द डेली ब्रीफ़ में आपका स्वागत है!",
+   "kind": "brand",
+   "t1": "THE DAILY",
+   "t2": "BRIEF",
+   "vis_y": 760,
+   "cap1": "रोज़ की ख़बर, आसान भाषा में",
+   "cap_y": 1140,
+   "globe": {
+    "rot": [
+     60,
+     78
+    ],
+    "lat": 18,
+    "r": 300,
+    "y": 760,
+    "pins": [
+     [
+      78,
+      22,
+      "in"
+     ]
+    ],
+    "pin_r": 60
+   }
+  },
+  {
+   "spoken": "कल के सवाल का जवाब: North Sea!",
+   "kind": "answer",
+   "t1": "पिछले सवाल का",
+   "t2": "जवाब",
+   "answer": "A) North Sea",
+   "cap1": "Brent crude का नाम",
+   "cap2": "North Sea oilfield से",
+   "cap_y": 1050
+  },
+  {
+   "spoken": "बारह दिसंबर Canada, चौदह अमेरिका, सोलह European Union!",
+   "t1": "3 DEALS",
+   "t2": "6 दिन में",
+   "vis_y": 700,
+   "cap1": "Canada • USA • EU",
+   "cap2": "तीनों के साथ समझौता",
+   "cap_y": 1250,
+   "globe": {
+    "rot": [
+     -80,
+     20
+    ],
+    "lat": 30,
+    "r": 360,
+    "y": 800,
+    "dur": 4,
+    "pop": false,
+    "arcs": [
+     [
+      [
+       78,
+       22
+      ],
+      [
+       -100,
+       58
+      ]
+     ],
+     [
+      [
+       78,
+       22
+      ],
+      [
+       -98,
+       38
+      ]
+     ],
+     [
+      [
+       78,
+       22
+      ],
+      [
+       10,
+       50
+      ]
+     ]
+    ],
+    "pins": [
+     [
+      -100,
+      58,
+      "ca"
+     ],
+     [
+      -98,
+      38,
+      "us"
+     ],
+     [
+      10,
+      50,
+      "eu"
+     ],
+     [
+      78,
+      22,
+      "in"
+     ]
+    ]
+   }
+  },
+  {
+   "spoken": "अपना जवाब लॉक कीजिए!",
+   "kind": "lock",
+   "t1": "LOCK YOUR",
+   "t2": "ANSWER",
+   "ring_y": 560,
+   "options": [
+    "25%",
+    "50%"
+   ],
+   "opt_y": 900
+  },
+  {
+   "spoken": "सही जवाब: लगभग पचास प्रतिशत! दुनिया की आधी economy!",
+   "t1": "सही जवाब",
+   "t2": "लगभग आधा!",
+   "num": {
+    "to": 50,
+    "suffix": "%",
+    "y": 330,
+    "size": 260
+   },
+   "cap1": "दुनिया की GDP का हिस्सा",
+   "cap2": "USA + EU + Canada",
+   "cap_y": 1400,
+   "globe": {
+    "rot": [
+     0,
+     60
+    ],
+    "lat": 15,
+    "r": 330,
+    "y": 1000,
+    "pop": true
+   }
+  },
+  {
+   "spoken": "आपको फ़ायदा? कपड़ा, जेवर, खेती और IT को बड़े बाज़ार, यानी ज़्यादा नौकरियाँ!",
+   "t1": "आपको क्या",
+   "t2": "फ़ायदा?",
+   "row": [
+    [
+     "👕",
+     "कपड़ा"
+    ],
+    [
+     "💎",
+     "जेवर"
+    ],
+    [
+     "🌾",
+     "खेती"
+    ],
+    [
+     "💻",
+     "IT"
+    ]
+   ],
+   "vis_y": 720,
+   "cap1": "बड़े बाज़ार = ज़्यादा export",
+   "cap2": "और नई नौकरियाँ",
+   "cap_y": 1100
+  },
+  {
+   "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!",
+   "kind": "quiz",
+   "t1": "European Union में",
+   "t2": "कितने देश?",
+   "ring_y": 560,
+   "options": [
+    "25",
+    "27",
+    "28",
+    "30"
+   ],
+   "opt_y": 900,
+   "cap1": "जवाब कमेंट में लिखिए",
+   "cap_y": 1150
+  },
+  {
+   "spoken": "Follow कीजिए! आज शाम साढ़े सात बजे, दिन की बड़ी ख़बरें।",
+   "kind": "end",
+   "t1": "अगली reel",
+   "t2": "आज 7:30 PM",
+   "vis_y": 760,
+   "cap1": "Follow करें • दिन की बड़ी ख़बरें",
+   "cap_y": 1140,
+   "globe": {
+    "rot": [
+     40,
+     78
+    ],
+    "lat": 20,
+    "r": 300,
+    "y": 760,
+    "pins": [
+     [
+      78,
+      22,
+      "in"
+     ]
+    ],
+    "pin_r": 60
+   }
+  }
+ ],
+ "gemini_model": "gemini-3.1-flash-tts-preview",
+ "gemini_style": "You are a top Hindi Instagram reel host from Delhi — warm, playful and dramatic, like a friend sharing exciting news. Sound fully human: vary pitch and speed, smile in your voice, build suspense before questions, punch the key words, and sound genuinely excited at reveals. Native Hindi accent. Speak ONLY the transcript, nothing else.",
+ "len_factor": 0.14,
+ "tempo": 1.15
+}

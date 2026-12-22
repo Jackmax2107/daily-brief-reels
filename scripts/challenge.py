@@ -51,12 +51,19 @@ parts = _voiced(texts) if VOICE == "gemini" else None
 if parts is None:
     sys.exit("voice failed: no Gemini audio (check ~/.gemini_key quota)")
 print("voice used:", VOICE, flush=True)
+if cfg.get("tempo"):
+    _np = []
+    for _k, _a in enumerate(parts):
+        sf.write("_t_in.wav", _a, SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "_t_in.wav", "-af", f"atempo={cfg['tempo']}", "_t_out.wav"], check=True)
+        _np.append(sf.read("_t_out.wav", dtype="float32")[0])
+    parts = _np
 
 # ---------------- timeline ----------------
 T = []; t = 0.2
 for s, a in zip(scenes, parts):
     d = len(a) / SR
-    extra = {"quiz": 5.6, "lock": 3.4, "end": 1.2, "brand": 0.3}.get(s.get("kind", "challenge"), 0.35)
+    extra = {"quiz": 4.6, "lock": 3.2, "end": 1.2, "brand": 0.3}.get(s.get("kind", "challenge"), 0.35)
     T.append(dict(s=s, start=t, voice=d, end=t + d + extra, audio=a)); t += d + extra
 TOTAL = round(t * FPS) / FPS
 voice = np.zeros(int(TOTAL * SR) + SR, np.float32)
