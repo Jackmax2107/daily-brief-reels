@@ -33,6 +33,7 @@ STILLS = len(sys.argv) > 3 and sys.argv[3] == "stills"
 src = open(os.path.join(HERE, "explainer.py"), encoding="utf-8").read()
 vstart = src.index("# ---------------- voice ----------------"); vend = src.index("_PV = None")
 exec(src[vstart:vend])
+if cfg.get("gemini_style"): GEM_STYLE = cfg["gemini_style"] + "\n\nTRANSCRIPT:\n"
 scenes = cfg["scenes"]
 texts = [s["spoken"] for s in scenes]
 def _voiced(texts):
@@ -347,6 +348,98 @@ def flag_face(code, R):
         pr = er * 0.5; dd.ellipse([x - pr, ey - pr, x + pr, ey + pr], fill=(15, 15, 15))
     return out
 
+
+# ---------------- real 3D globe (ray-sphere, lit) ----------------
+_EARTH = cv2.imread(os.path.join(HERE, "data", "earth4k.jpg"))[:, :, ::-1]
+_EARTH = cv2.resize(_EARTH, (2048, 1024), interpolation=cv2.INTER_AREA).astype(np.uint8)
+_GC = {}
+def _gsetup(R):
+    if R in _GC: return _GC[R]
+    yy_, xx_ = np.mgrid[-R - 40:R + 40, -R - 40:R + 40].astype(np.float32)
+    nx, ny = xx_ / R, -yy_ / R; r2 = nx * nx + ny * ny; inside = r2 <= 1
+    nz = np.sqrt(np.clip(1 - r2, 0, 1))
+    L = np.array([-0.55, 0.45, 0.70]); L /= np.linalg.norm(L)
+    lam = np.clip(nx * L[0] + ny * L[1] + nz * L[2], 0, 1)
+    Hh = L + np.array([0, 0, 1.0]); Hh /= np.linalg.norm(Hh)
+    spec = np.clip(nx * Hh[0] + ny * Hh[1] + nz * Hh[2], 0, 1) ** 40
+    shade = (0.18 + 0.95 * lam)[..., None]
+    rim = np.exp(-((np.sqrt(r2) - 1.0) / 0.035) ** 2) * (np.sqrt(r2) > 0.96)
+    _GC[R] = (nx, ny, nz, inside, shade, spec, rim)
+    return _GC[R]
+def _rot(lon0, lat0):
+    a, b = math.radians(lon0), math.radians(lat0)
+    Ry = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]])
+    Rx = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]])
+    return Rx @ Ry       # world -> camera
+def ll2v(lon, lat):
+    lo, la = math.radians(lon), math.radians(lat)
+    return np.array([math.cos(la) * math.sin(lo), math.sin(la), math.cos(la) * math.cos(lo)])
+def draw_globe(ov, g, tt, t):
+    R = g.get("r", 380); cx, cy = W // 2, g.get("y", 820)
+    k = easeio(tt / max(0.1, g.get("dur", 3.0)))
+    lon0 = g["rot"][0] + (g["rot"][1] - g["rot"][0]) * k + 1.5 * tt
+    lat0 = g.get("lat", 20); M = _rot(lon0, lat0); Mi = M.T
+    nx, ny, nz, inside, shade, spec, rim = _gsetup(R)
+    wx = Mi[0, 0] * nx + Mi[0, 1] * ny + Mi[0, 2] * nz
+    wy = Mi[1, 0] * nx + Mi[1, 1] * ny + Mi[1, 2] * nz
+    wz = Mi[2, 0] * nx + Mi[2, 1] * ny + Mi[2, 2] * nz
+    lon = np.arctan2(wx, wz); lat = np.arcsin(np.clip(wy, -1, 1))
+    mx = ((lon / np.pi + 1) * 0.5 * 2048).astype(np.float32); my = ((0.5 - lat / np.pi) * 1024).astype(np.float32)
+    tex = cv2.remap(_EARTH, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP).astype(np.float32)
+    tex = tex * 1.15 * shade + spec[..., None] * np.array([200, 220, 255]) * 0.55
+    atm = rim[..., None] * np.array([80, 200, 255]) * 0.9
+    col = np.clip(tex + atm * 0.5, 0, 255)
+    a = inside.astype(np.float32) + rim * 0.85 * (~inside)
+    a = cv2.GaussianBlur(a, (3, 3), 0)
+    col = np.where(inside[..., None], col, atm)
+    rgba = np.dstack([col, a * 255]).astype(np.uint8)
+    S = rgba.shape[0]; gim = Image.fromarray(rgba, "RGBA")
+    # outer glow
+    gl = Image.new("RGBA", (S, S)); ImageDraw.Draw(gl).ellipse([40 - 18, 40 - 18, S - 40 + 18, S - 40 + 18], fill=(60, 180, 255, 90))
+    gl = gl.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(28))
+    sc = easeback(min(1, tt / 0.6)) if g.get("pop", True) else 1
+    if sc < 0.999:
+        n = max(8, int(S * sc)); gim = gim.resize((n, n)); gl = gl.resize((n, n))
+    else: n = S
+    ov.alpha_composite(gl, (cx - n // 2, cy - n // 2)); ov.alpha_composite(gim, (cx - n // 2, cy - n // 2))
+    d = ImageDraw.Draw(ov)
+    def proj(v):
+        c = M @ v; return cx + c[0] * R * sc, cy - c[1] * R * sc, c[2]
+    # arcs (great circle lifted above surface)
+    for j, (A, B) in enumerate(g.get("arcs", [])):
+        p = min(1, max(0, (tt - 0.5 - j * 0.35) / 1.0))
+        if p <= 0: continue
+        va, vb = ll2v(*A), ll2v(*B); om = math.acos(max(-1, min(1, va @ vb)))
+        pts = []
+        for q in np.linspace(0, p, 40):
+            v = (math.sin((1 - q) * om) * va + math.sin(q * om) * vb) / math.sin(om)
+            v = v * (1 + 0.10 * math.sin(math.pi * q)); pts.append(proj(v))
+        for w_, al in ((14, 50), (8, 110), (4, 255)):
+            for a_, b_ in zip(pts, pts[1:]):
+                if a_[2] > -0.15 and b_[2] > -0.15:
+                    d.line([a_[0], a_[1], b_[0], b_[1]], fill=ORANGE + (al,), width=w_)
+        hx, hy, hz = pts[-1]
+        if hz > 0: d.ellipse([hx - 10, hy - 10, hx + 10, hy + 10], fill=(255, 240, 200, 255))
+    for j, (lo, la, code) in enumerate(g.get("pins", [])):
+        x_, y_, z_ = proj(ll2v(lo, la))
+        if z_ < 0.15: continue
+        kk = easeback(min(1, max(0, (tt - 0.4 - j * 0.2) / 0.4)))
+        if kk <= 0: continue
+        rr = max(6, int(g.get("pin_r", 46) * kk * (0.7 + 0.3 * z_)))
+        img = badge3d(code, rr); ov.alpha_composite(img, (int(x_ - img.width / 2), int(y_ - img.height - 6)))
+
+def badge3d(code, R):
+    """flag face with drop shadow, glossy highlight and bevel ring -> reads as a 3D token"""
+    face = flag_face(code, R); S = face.width + 40
+    out = Image.new("RGBA", (S, S + 20))
+    sh = Image.new("RGBA", (S, S + 20)); ImageDraw.Draw(sh).ellipse([30, 40, S - 10, S + 10], fill=(0, 0, 0, 150))
+    out.alpha_composite(sh.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(10)))
+    out.alpha_composite(face, (20, 14))
+    gl = Image.new("RGBA", (S, S + 20)); gd = ImageDraw.Draw(gl); c = 20 + face.width // 2
+    gd.ellipse([c - R * 0.75, 14 + 10 + R * 0.08, c + R * 0.55, 14 + 10 + R * 0.85], fill=(255, 255, 255, 70))
+    out.alpha_composite(gl.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(max(2, R // 10))))
+    return out
+
 def frame(i):
     t = i / FPS
     x = next((y for y in T if y["start"] - 0.2 <= t < y["end"]), T[-1])
@@ -364,6 +457,7 @@ def frame(i):
         col = ORANGE if not s.get("t2_dim") else (150, 120, 80)
         ctext(d, s["t2"], 228 + 30 * (1 - a2), 96, col, int(255 * a2))
     cy = s.get("vis_y", 820)
+    if s.get("globe"): draw_globe(ov, s["globe"], tt, t); d = ImageDraw.Draw(ov)
     # flags row
     fl = s.get("flags", [])
     if fl:
@@ -371,7 +465,7 @@ def frame(i):
         for j, (code, lab) in enumerate(fl):
             kk = easeback(min(1, max(0, (tt - 0.25 - j * 0.18) / 0.45)))
             if kk <= 0: continue
-            img = flag_face(code, max(6, int(R * kk)))
+            img = badge3d(code, max(6, int(R * kk)))
             cx_ = 60 + gap * (j + 0.5); bob = 6 * math.sin(t * 2.4 + j)
             ov.alpha_composite(img, (int(cx_ - img.width / 2), int(cy - img.height / 2 + bob)))
             if lab and kk > 0.6:
