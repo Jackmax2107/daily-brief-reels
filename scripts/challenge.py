@@ -309,20 +309,43 @@ def cam_of(i):
 
 # ======================= challenge style =======================
 CYAN = (70, 225, 235); ORANGE = (245, 165, 70); DIMW = (150, 160, 170)
-yy, xx = np.mgrid[0:H, 0:W]
-_bg = np.zeros((H, W, 3), np.float32)
-g = yy / H
-_bg[..., 0] = 6 + 6 * g; _bg[..., 1] = 18 + 22 * (1 - abs(g - 0.45) * 1.4); _bg[..., 2] = 26 + 30 * (1 - abs(g - 0.45) * 1.4)
-_rng = np.random.default_rng(7); _streak = np.zeros((H, W), np.float32)
-for _ in range(26):
-    x0 = _rng.integers(0, W); w0 = _rng.integers(2, 10); a0 = _rng.uniform(0.15, 0.6)
-    _streak[:, max(0, x0 - w0):x0 + w0] += a0 * np.exp(-((yy[:, :1] - _rng.integers(500, 1500)) / _rng.integers(300, 900)) ** 2)
-_streak = cv2.GaussianBlur(_streak, (0, 0), 6)
-_vig = 1 - 0.55 * np.clip(np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.45) / (H * 0.6)) ** 2) - 0.3, 0, 1)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+# studio backdrop: deep navy, soft key light behind the subject, perspective floor grid, grain
+_d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - 760) / (H * 0.36)) ** 2)
+_spot = np.exp(-_d ** 2 * 1.6)
+_edge = np.array([4, 7, 14], np.float32); _mid = np.array([14, 34, 58], np.float32); _hot = np.array([30, 70, 105], np.float32)
+_bg = _edge + (_mid - _edge) * np.clip(_spot * 1.3, 0, 1)[..., None] + (_hot - _mid) * (_spot ** 4)[..., None]
+_vig = np.clip(1 - 0.5 * np.clip(_d - 0.6, 0, 2), 0.35, 1)
 _BASE = np.clip(_bg * _vig[..., None], 0, 255).astype(np.uint8)
-_STR = np.clip(_streak[..., None] * np.array([18, 55, 70], np.float32) * _vig[..., None], 0, 255).astype(np.uint8)
+_HOR = 1290
+def _floor(off):
+    im = np.zeros((H, W), np.uint8)
+    for k in range(-14, 15):                                  # rays to the vanishing point
+        x0 = W / 2 + k * 150
+        cv2.line(im, (int(W / 2 + k * 6), _HOR), (int(W / 2 + (x0 - W / 2) * 5), H + 2400), 255, 2, cv2.LINE_AA)
+    for j in range(16):                                       # cross lines, perspective-spaced, scrolling
+        z = (j + off) / 16.0
+        y = int(_HOR + (H - _HOR) * z ** 2.2)
+        cv2.line(im, (0, y), (W, y), 255, 2, cv2.LINE_AA)
+    f = np.clip((yy - _HOR) / (H - _HOR), 0, 1)
+    fade = (f ** 0.8) * np.exp(-((xx - W / 2) / (W * 0.55)) ** 2) * 0.22
+    return (im.astype(np.float32) * fade)
+_FLOORS = []
+for q in range(30):
+    g_ = _floor(q / 30.0)
+    _FLOORS.append(np.clip(g_[..., None] * np.array([0.35, 0.8, 1.0]), 0, 255).astype(np.uint8))
+_hl = np.exp(-((yy - _HOR) / 3.5) ** 2) * np.exp(-((xx - W / 2) / (W * 0.4)) ** 2) * 70  # horizon glow line
+_HL = np.clip(_hl[..., None] * np.array([0.5, 0.9, 1.0]), 0, 255).astype(np.uint8)
+_rg = np.random.default_rng(5)
+_GRAIN = [(_rg.integers(0, 4, (H, W, 1), dtype=np.uint8).repeat(3, 2)) for _ in range(4)]
+_P = _rg.uniform([0, 0, 0.3, 2], [W, _HOR, 1.0, 6], (40, 4))      # dust motes x,y,alpha,size
 def background(t):
-    return cv2.add(_BASE, np.roll(_STR, int(t * 6) % W, axis=1))
+    img = cv2.add(_BASE, _FLOORS[int(t * 12) % 30]); img = cv2.add(img, _HL)
+    img = cv2.add(img, _GRAIN[int(t * 24) % 4]); img = cv2.subtract(img, _GRAIN[(int(t * 24) + 2) % 4])
+    for px, py, pa, ps in _P:
+        y = (py - t * 14 * ps / 4) % _HOR; x = px + 18 * math.sin(t * 0.4 + py)
+        cv2.circle(img, (int(x), int(y)), int(ps / 2) + 1, (int(60 * pa), int(130 * pa), int(170 * pa)), -1, cv2.LINE_AA)
+    return img
 
 def tfont(s, size):
     return font("hib" if isdeva(s) else "black", size)
@@ -401,6 +424,8 @@ def draw_globe(ov, g, tt, t):
     if sc < 0.999:
         n = max(8, int(S * sc)); gim = gim.resize((n, n)); gl = gl.resize((n, n))
     else: n = S
+    shd = Image.new("RGBA", (W, 260)); ImageDraw.Draw(shd).ellipse([cx - n * 0.32, 90, cx + n * 0.32, 150], fill=(0, 0, 0, 170))
+    ov.alpha_composite(shd.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(22)), (0, int(cy + n * 0.42 - 60)))
     ov.alpha_composite(gl, (cx - n // 2, cy - n // 2)); ov.alpha_composite(gim, (cx - n // 2, cy - n // 2))
     d = ImageDraw.Draw(ov)
     def proj(v):
