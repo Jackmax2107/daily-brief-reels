@@ -51,6 +51,8 @@ def flag_face(code, R, look=(-0.6, 0.2), worried=True):
             d.line([x - er * 1.1, ey - er * 1.75 - sx * er * 0.35, x + er * 1.1, ey - er * 1.75 + sx * er * 0.35], fill=(20, 20, 20), width=max(6, R // 16))
     if worried:  # small open "o" mouth
         d.ellipse([c - R * 0.12, c + R * 0.38, c + R * 0.12, c + R * 0.62], fill=(25, 15, 15), outline="white", width=3)
+    else:  # big happy grin
+        d.chord([c - R * 0.34, c + R * 0.18, c + R * 0.34, c + R * 0.72], 0, 180, fill=(40, 15, 15), outline="white", width=max(4, R // 25))
     return out
 
 def text_line(d, parts, y, stroke=14, cx=W / 2):
@@ -114,7 +116,7 @@ def make(cfg):
         if cfg.get("flag"): shadow_paste(c, flag_face(cfg["flag"], 150), (40, 780))
     else:
         if cfg.get("flag"):
-            ff = flag_face(cfg["flag"], 230 if st == "face" else 170)
+            ff = flag_face(cfg["flag"], 230 if st == "face" else 170, worried=cfg.get("mood", "worried") == "worried")
             shadow_paste(c, ff, ((W - ff.width) // 2 - (0 if st == "face" else 200), 470 if st == "face" else 520))
         if cfg.get("emoji"):
             e = emoji(cfg["emoji"], 330 if st == "face" else 300)
