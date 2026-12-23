@@ -1,0 +1,74 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-23.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "23 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "PAC?",
+  "full": "सरकार के ख़र्च पर संसद की नज़र!",
+  "spoken": "सरकार ने आपका पैसा सही ख़र्च किया या नहीं? ये कमेटी जाँचती है!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "prev_answer": {
+  "q": "UN Security Council में कितने सदस्य हैं?",
+  "answer": "B)  15",
+  "note": "5 स्थायी + 10 अस्थायी सदस्य",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, पंद्रह!"
+ },
+ "title": "PAC क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "संसद की Money Watchdog",
+   "sub": "Public Accounts Committee: ख़र्च की जाँच",
+   "color": "blue",
+   "spoken": "पी ए सी, यानी पब्लिक अकाउंट्स कमेटी, सरकार के ख़र्च की जाँच करती है!"
+  },
+  {
+   "head": "CAG report की जाँच",
+   "sub": "CAG audit करता है, PAC report जाँचती है",
+   "color": "green",
+   "spoken": "सी ए जी ऑडिट करता है, और पी ए सी उसकी रिपोर्ट बारीकी से जाँचती है!"
+  },
+  {
+   "head": "22 सदस्य, 1 साल",
+   "sub": "15 Lok Sabha + 7 Rajya Sabha, मंत्री नहीं",
+   "color": "orange",
+   "spoken": "इसमें बाईस सांसद होते हैं, पंद्रह लोकसभा से, सात राज्यसभा से, पर कोई मंत्री नहीं!"
+  },
+  {
+   "head": "Chairman विपक्ष से",
+   "sub": "1967 से परंपरा: Chairman अक्सर विपक्ष का",
+   "color": "pink",
+   "spoken": "उन्नीस सौ सड़सठ से इसका चेयरमैन, अक्सर विपक्ष से बनता है!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "1921 में पहली बार बनी, Chairman को Speaker चुनते हैं",
+   "ताज़ा उदाहरण: PAC की सलाह, BRO को defence PSU बनाएँ"
+  ],
+  "spoken": "ये कमेटी उन्नीस सौ इक्कीस में पहली बार बनी थी! और ताज़ा उदाहरण, पी ए सी ने सलाह दी है, कि बी आर ओ को डिफ़ेंस पी एस यू बनाया जाए!"
+ },
+ "quiz": {
+  "q": "CAG की नियुक्ति कौन करता है?",
+  "options": ["Prime Minister", "President", "Lok Sabha Speaker", "Chief Justice"],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {"label": "अगली reel  •  आज 7:30 PM", "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"}
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-23-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "23 DEC 2026",
+ "series": "QUICK NEWS  |  23 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "FIRST",
+  "full": "Rocket के दोनों हिस्से वापस पकड़े!",
+  "spoken": "पहली बार! रॉकेट के दोनों हिस्से, टावर ने वापस पकड़ लिए!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "CAG की नियुक्ति कौन करता है?",
+  "answer": "B)  President",
+  "note": "Article 148 में CAG का प्रावधान",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, राष्ट्रपति!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "SpaceX का Double Catch",
+   "sub": "Booster और Ship, दोनों tower ने पकड़े",
+   "color": "orange",
+   "spoken": "स्पेसएक्स ने पहली बार, स्टारशिप का बूस्टर और शिप, दोनों वापस पकड़ लिए!"
+  },
+  {
+   "head": "SC में पूरे 38 जज",
+   "sub": "2 नए जजों की शपथ, पूरी strength",
+   "color": "blue",
+   "spoken": "दो नए जजों की शपथ के साथ, सुप्रीम कोर्ट में अब पूरे अड़तीस जज हैं!"
+  },
+  {
+   "head": "Azim Premji को सम्मान",
+   "sub": "2026 का Indira Gandhi Peace Prize",
+   "color": "green",
+   "spoken": "अज़ीम प्रेमजी को, दो हज़ार छब्बीस का इंदिरा गांधी पीस प्राइज़ मिलेगा!"
+  },
+  {
+   "head": "South Sudan में अकाल",
+   "sub": "3 counties में March तक famine की चेतावनी",
+   "color": "pink",
+   "spoken": "साउथ सूडान के तीन इलाक़ों में, मार्च तक अकाल की चेतावनी दी गई है!"
+  },
+  {
+   "head": "Core Sector धीमा",
+   "sub": "Nov में growth 4.55%, 6 महीने में सबसे कम",
+   "color": "blue",
+   "spoken": "नवंबर में आठ कोर सेक्टर्स की ग्रोथ, छह महीने में सबसे कम रही!"
+  }
+ ],
+ "quiz": {
+  "q": "SpaceX का Starbase किस US राज्य में है?",
+  "options": ["Florida", "Texas", "California", "Nevada"],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {"label": "अगली reel  •  कल 1 PM", "topic": "नया topic + आज के सवाल का जवाब"}
+ }
+}
