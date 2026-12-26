@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-26-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "26 DEC 2026",
+ "series": "QUICK NEWS  |  26 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "BAN",
+  "full": "Meta के smart चश्मे पर ban!",
+  "spoken": "स्मार्ट चश्मे की बिक्री पर बैन! एक पूरे देश में!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Meta चश्मे पर Ban",
+   "sub": "Netherlands कोर्ट: privacy का ख़तरा",
+   "color": "orange",
+   "spoken": "नीदरलैंड्स की कोर्ट ने, प्राइवेसी के ख़तरे पर, मेटा के कैमरा वाले चश्मों की बिक्री रोक दी!"
+  },
+  {
+   "head": "Hyd-Vijayawada 6-Lane",
+   "sub": "Rs 10,287 करोड़, 226 km, NH-65",
+   "color": "blue",
+   "spoken": "हैदराबाद विजयवाड़ा हाईवे अब छह लेन का बनेगा, कैबिनेट ने मंज़ूरी दे दी!"
+  },
+  {
+   "head": "Desi पानी के नीचे Drone",
+   "sub": "DRDO HEAUV: Arabian Sea में trials",
+   "color": "green",
+   "spoken": "डी आर डी ओ के देसी अंडरवाटर ड्रोन ने, अरब सागर में डीप डाइव ट्रायल्स पूरे किए!"
+  },
+  {
+   "head": "Bangladesh: 20 Jets",
+   "sub": "China से J-10CE fighter jets की deal",
+   "color": "pink",
+   "spoken": "बांग्लादेश ने, चीन से बीस जे टेन फ़ाइटर जेट्स ख़रीदने की डील साइन की!"
+  },
+  {
+   "head": "Investment Treaty",
+   "sub": "Cabinet: नया Model BIT, विवाद जल्दी सुलझें",
+   "color": "blue",
+   "spoken": "कैबिनेट ने, विदेशी निवेशकों के विवाद जल्दी सुलझाने वाली, नई मॉडल ट्रीटी मंज़ूर की!"
+  }
+ ],
+ "quiz": {
+  "q": "DRDO का headquarter कहाँ है?",
+  "options": [
+   "Bengaluru",
+   "New Delhi",
+   "Hyderabad",
+   "Pune"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे, पूरे हफ़्ते का रीकैप, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "Weekly Recap + आज के सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "किस Article को संविधान का 'दिल और आत्मा' कहा?",
+  "answer": "C)  Article 32",
+  "note": "Article 32: सीधे Supreme Court जाने का हक़",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन सी, आर्टिकल बत्तीस!"
+ }
+}

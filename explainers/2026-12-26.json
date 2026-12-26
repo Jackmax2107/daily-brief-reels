@@ -1,0 +1,82 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-26.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "26 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "142",
+  "full": "SC की सबसे ख़ास power!",
+  "spoken": "सुप्रीम कोर्ट की एक ख़ास पावर! पूरा न्याय, हर हाल में!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "title": "Article 142 क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Complete Justice",
+   "sub": "पूरा न्याय करने के लिए कोई भी ज़रूरी order",
+   "color": "blue",
+   "spoken": "आर्टिकल एक सौ बयालीस, सुप्रीम कोर्ट को पूरा न्याय करने की ख़ास पावर देता है!"
+  },
+  {
+   "head": "पूरे देश में लागू",
+   "sub": "Pending case में दिया order, पूरे India में",
+   "color": "green",
+   "spoken": "ये पावर चल रहे केस में लगती है, और ऑर्डर पूरे देश में लागू होता है!"
+  },
+  {
+   "head": "बड़े फ़ैसलों में",
+   "sub": "Bhopal Gas 1989, Ayodhya 2019",
+   "color": "orange",
+   "spoken": "भोपाल गैस केस और अयोध्या फ़ैसले में भी, इसी पावर का इस्तेमाल हुआ!"
+  },
+  {
+   "head": "पर Limit भी है",
+   "sub": "क़ानून की कमी भरता है, क़ानून नहीं तोड़ता",
+   "color": "pink",
+   "spoken": "पर ये पावर क़ानून की कमी भरती है, क़ानून की जगह नहीं लेती!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "Article 142: संविधान का Part V, Union Judiciary",
+   "ताज़ा उदाहरण: इसी से Delhi में District Judge नियुक्त"
+  ],
+  "spoken": "ये आर्टिकल संविधान के भाग पाँच में है! और हाल ही में, इसी से एक महिला को दिल्ली में डिस्ट्रिक्ट जज बनाया गया!"
+ },
+ "quiz": {
+  "q": "Ambedkar ने किस Article को संविधान का 'दिल और आत्मा' कहा?",
+  "options": [
+   "Article 14",
+   "Article 21",
+   "Article 32",
+   "Article 142"
+  ],
+  "answer": 2,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ },
+ "prev_answer": {
+  "q": "Japan की संसद को क्या कहते हैं?",
+  "answer": "B)  Diet",
+  "note": "पूरा नाम National Diet, दो सदन",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, डाइट!"
+ }
+}
