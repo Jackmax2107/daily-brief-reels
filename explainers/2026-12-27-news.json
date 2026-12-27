@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-27-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "27 DEC 2026",
+ "series": "QUICK NEWS  |  27 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "RS 100",
+  "full": "Refund late? रोज़ Rs 100 मिलेंगे!",
+  "spoken": "यू पी आई पेमेंट फ़ेल? अब रिफ़ंड में देर, तो रोज़ सौ रुपये!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "GST किस Constitutional Amendment से आया?",
+  "answer": "B)  101st Amendment",
+  "note": "2016 में पास, 1 July 2017 से GST लागू",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, एक सौ एकवाँ संशोधन!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "UPI Refund: Rs 100",
+   "sub": "अगले दिन तक refund नहीं, तो Rs 100 रोज़",
+   "color": "orange",
+   "spoken": "यू पी आई पेमेंट फ़ेल हुआ और अगले दिन तक पैसा नहीं लौटा, तो बैंक देगा रोज़ सौ रुपये!"
+  },
+  {
+   "head": "Parmesan पर झगड़ा",
+   "sub": "US farm law पर Europe नाराज़",
+   "color": "blue",
+   "spoken": "अमेरिका के नए फ़ार्म लॉ पर यूरोप नाराज़, पार्मेज़ान और कैमेम्बर्ट जैसे नामों पर टकराव!"
+  },
+  {
+   "head": "22 बच्चों को सम्मान",
+   "sub": "PM Rashtriya Bal Puraskar, 16 राज्यों और UTs से",
+   "color": "green",
+   "spoken": "राष्ट्रपति ने बाईस बच्चों को, प्रधानमंत्री राष्ट्रीय बाल पुरस्कार से सम्मानित किया!"
+  },
+  {
+   "head": "Japan में Data Leak",
+   "sub": "My Number portal: 3 लाख लोगों का data",
+   "color": "pink",
+   "spoken": "जापान के माय नंबर पोर्टल पर हैक, तीन लाख लोगों का डेटा लीक होने का ख़तरा!"
+  },
+  {
+   "head": "Kyiv पर फिर हमला",
+   "sub": "Christmas truce ख़त्म होते ही missiles",
+   "color": "blue",
+   "spoken": "क्रिसमस युद्धविराम ख़त्म होते ही, कीव पर फिर मिसाइल हमला हुआ!"
+  }
+ ],
+ "quiz": {
+  "q": "UPI को किस संस्था ने develop किया?",
+  "options": [
+   "RBI",
+   "SEBI",
+   "NPCI",
+   "SBI"
+  ],
+  "answer": 2,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ }
+}

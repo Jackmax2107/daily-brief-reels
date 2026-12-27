@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-27.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "27 DEC 2026",
+ "series": "WEEKLY RECAP  |  21–27 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "GST",
+  "full": "GST bill: अब arrest नहीं!",
+  "spoken": "जी एस टी में बड़ा बदलाव! अफ़सरों की गिरफ़्तारी वाली पावर हटेगी!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "हफ़्ते की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "DRDO का headquarter कहाँ है?",
+  "answer": "B)  New Delhi",
+  "note": "1958 में बना, Defence Ministry के तहत",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, नई दिल्ली!"
+ },
+ "title": "हफ़्ते की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "GST: Arrest नहीं",
+   "sub": "LS ने 3 bills पास किए, केस limit 5 करोड़",
+   "color": "orange",
+   "spoken": "लोकसभा ने जी एस टी के तीन बिल पास किए, अफ़सरों की गिरफ़्तारी वाली पावर हटेगी!"
+  },
+  {
+   "head": "Online Safety Paper",
+   "sub": "VPN, deepfake पर सुझाव 31 Jan तक",
+   "color": "blue",
+   "spoken": "ऑनलाइन सेफ़्टी पर सरकार का पेपर आया, वी पी एन और डीपफ़ेक पर इकतीस जनवरी तक सुझाव दीजिए!"
+  },
+  {
+   "head": "Gaganyaan का Plan",
+   "sub": "Uncrewed उड़ान 2027, इंसान 2028 में",
+   "color": "green",
+   "spoken": "गगनयान की पहली बिना इंसान वाली उड़ान, दो हज़ार सत्ताईस में होगी!"
+  },
+  {
+   "head": "SpaceX Double Catch",
+   "sub": "Booster और Ship, दोनों tower ने पकड़े",
+   "color": "pink",
+   "spoken": "स्पेसएक्स ने पहली बार, रॉकेट के दोनों हिस्से वापस पकड़ लिए!"
+  },
+  {
+   "head": "US-China Truce बढ़ा",
+   "sub": "Trade युद्धविराम अब 10 July 2027 तक",
+   "color": "blue",
+   "spoken": "अमेरिका और चीन ने ट्रेड युद्धविराम, छह महीने और बढ़ा दिया!"
+  }
+ ],
+ "quiz": {
+  "q": "GST किस Constitutional Amendment से आया?",
+  "options": [
+   "99th",
+   "101st",
+   "103rd",
+   "106th"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जिसने इस हफ़्ते न्यूज़ मिस की!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ }
+}
