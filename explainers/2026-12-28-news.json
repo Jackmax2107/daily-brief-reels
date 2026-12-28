@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-28-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "28 DEC 2026",
+ "series": "QUICK NEWS  |  28 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "RS 500",
+  "full": "Rs 500 तक UPI? अब SMS नहीं!",
+  "spoken": "पाँच सौ रुपये तक का यू पी आई? अब एसएमएस नहीं आएगा!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "India की पहली Ramsar sites में कौन थी?",
+  "answer": "C)  Chilika Lake",
+  "note": "Odisha में, 1981 में Ramsar site बनी",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन सी, चिलिका लेक!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "SMS Alert बंद",
+   "sub": "HDFC: 1 Jan से Rs 500 तक UPI पर SMS नहीं",
+   "color": "orange",
+   "spoken": "एक जनवरी से एच डी एफ़ सी, पाँच सौ रुपये तक के यू पी आई पर एसएमएस नहीं भेजेगा, पर ईमेल अलर्ट आते रहेंगे!"
+  },
+  {
+   "head": "ITR: आख़िरी मौक़ा",
+   "sub": "Belated ITR 31 Dec तक, late fee के साथ",
+   "color": "blue",
+   "spoken": "पिछले साल का आई टी आर भरना रह गया? इकतीस दिसंबर आख़िरी तारीख़ है!"
+  },
+  {
+   "head": "Ukraine का देसी वार",
+   "sub": "पहली बार सिर्फ़ अपनी missiles से हमला",
+   "color": "green",
+   "spoken": "यूक्रेन ने पहली बार, सिर्फ़ अपनी बनाई मिसाइलों से रूस के एक प्लांट पर हमला किया!"
+  },
+  {
+   "head": "Desi Chilli Sauce",
+   "sub": "Mann Ki Baat: export दोगुना हुआ",
+   "color": "pink",
+   "spoken": "मन की बात में पीएम ने बताया, भारत के चिली सॉस का एक्सपोर्ट दोगुना हो गया है!"
+  },
+  {
+   "head": "Serbia में Professor",
+   "sub": "Students के समर्थन वाले Saicic जीते",
+   "color": "blue",
+   "spoken": "सर्बिया में, छात्रों के समर्थन वाले प्रोफ़ेसर राडोमिर साइचिच, राष्ट्रपति चुनाव जीत गए!"
+  }
+ ],
+ "quiz": {
+  "q": "Serbia की राजधानी कौन सी है?",
+  "options": [
+   "Zagreb",
+   "Belgrade",
+   "Sofia",
+   "Bucharest"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ }
+}

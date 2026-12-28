@@ -1,0 +1,82 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-28.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "28 DEC 2026",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "103",
+  "full": "India में अब 103 Ramsar sites!",
+  "spoken": "एक सौ तीन! इंडिया की इतनी वेटलैंड्स, अब दुनिया की ख़ास लिस्ट में हैं!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "prev_answer": {
+  "q": "DRDO का headquarter कहाँ है?",
+  "answer": "B)  New Delhi",
+  "note": "1958 में बना, Defence Ministry के तहत",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, नई दिल्ली!"
+ },
+ "title": "Ramsar Site क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "दुनिया की ख़ास Wetland",
+   "sub": "Wetland of International Importance",
+   "color": "blue",
+   "spoken": "रामसर साइट, ऐसी वेटलैंड है जिसे पूरी दुनिया के लिए ज़रूरी माना जाता है!"
+  },
+  {
+   "head": "1971 का समझौता",
+   "sub": "Iran के Ramsar शहर में बना Convention",
+   "color": "green",
+   "spoken": "ये नाम, उन्नीस सौ इकहत्तर में ईरान के रामसर शहर में हुए समझौते से आया है!"
+  },
+  {
+   "head": "कैसे चुनी जाती है?",
+   "sub": "9 में से कम से कम 1 criteria पूरा हो",
+   "color": "orange",
+   "spoken": "किसी वेटलैंड को, नौ में से कम से कम एक शर्त पूरी करनी होती है!"
+  },
+  {
+   "head": "क्यों ज़रूरी?",
+   "sub": "पानी साफ़, बाढ़ से बचाव, पक्षियों का घर",
+   "color": "pink",
+   "spoken": "वेटलैंड्स पानी साफ़ करती हैं, बाढ़ से बचाती हैं, और पक्षियों का घर हैं!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "India 1982 से सदस्य, Tamil Nadu में सबसे ज़्यादा",
+   "ताज़ा उदाहरण: India में अब 103 Ramsar sites"
+  ],
+  "spoken": "इंडिया उन्नीस सौ बयासी में जुड़ा, और सबसे ज़्यादा साइट्स तमिलनाडु में हैं! मन की बात में पीएम ने बताया, अब देश में एक सौ तीन रामसर साइट्स हैं!"
+ },
+ "quiz": {
+  "q": "India की पहली Ramsar sites में कौन थी?",
+  "options": [
+   "Dal Lake",
+   "Wular Lake",
+   "Chilika Lake",
+   "Loktak Lake"
+  ],
+  "answer": 2,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ }
+}
