@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-29-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "29 DEC 2026",
+ "series": "QUICK NEWS  |  29 DEC",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "hook": {
+  "word": "CUBA",
+  "full": "America ने Cuba पर हमला किया!",
+  "spoken": "अमेरिका ने क्यूबा पर, हवाई हमला कर दिया!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "RBI की स्थापना किस साल हुई थी?",
+  "answer": "A)  1935",
+  "note": "1949 में RBI का राष्ट्रीयकरण हुआ",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, उन्नीस सौ पैंतीस!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Havana पर US Strike",
+   "sub": "F-35 jets ने drone ठिकानों पर हमला",
+   "color": "orange",
+   "spoken": "अमेरिका के एफ़ पैंतीस जेट्स ने, हवाना में ड्रोन ठिकानों पर हमला किया, क्यूबा ने इसे गलत बताया!"
+  },
+  {
+   "head": "Chess: नया Champion",
+   "sub": "Pranav V बने World Rapid Champion",
+   "color": "blue",
+   "spoken": "बीस साल के प्रणव वेंकटेश बने वर्ल्ड रैपिड चेस चैंपियन, आनंद के बाद दूसरे भारतीय!"
+  },
+  {
+   "head": "Bank Fraud 56% बढ़ा",
+   "sub": "2025-26 में Rs 48,379 करोड़ के fraud",
+   "color": "green",
+   "spoken": "आर बी आई के मुताबिक़, बैंक फ़्रॉड की रकम छप्पन परसेंट बढ़कर, अड़तालीस हज़ार करोड़ के पार!"
+  },
+  {
+   "head": "Hormuz में Tankers",
+   "sub": "Iran: 3 और tankers mines से टकराए",
+   "color": "pink",
+   "spoken": "ईरान का दावा, होर्मुज़ के पास तीन और टैंकर्स, समुद्री माइन्स से टकराकर जल उठे!"
+  },
+  {
+   "head": "Factory Output धीमा",
+   "sub": "November में IIP growth सिर्फ़ 2.8%",
+   "color": "blue",
+   "spoken": "नवंबर में फ़ैक्ट्री उत्पादन की ग्रोथ, घटकर सिर्फ़ दो दशमलव आठ परसेंट रह गई!"
+  }
+ ],
+ "quiz": {
+  "q": "Strait of Hormuz किन दो देशों के बीच है?",
+  "options": [
+   "Iran और Oman",
+   "Iran और Iraq",
+   "Saudi और Qatar",
+   "Yemen और Oman"
+  ],
+  "answer": 0,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ }
+}
