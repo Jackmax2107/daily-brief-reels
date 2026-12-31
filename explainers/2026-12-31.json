@@ -1,0 +1,82 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-31.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "31 DEC 2026",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "series": "CURRENT AFFAIRS  |  EXPLAINED",
+ "hook": {
+  "word": "850",
+  "full": "Lok Sabha में 850 तक seats!",
+  "spoken": "लोकसभा में अब, आठ सौ पचास तक सीटें हो सकती हैं! पर कैसे?"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज का topic"
+ },
+ "prev_answer": {
+  "q": "Google की parent company कौन सी है?",
+  "answer": "A)  Alphabet",
+  "note": "Google, Alphabet की सबसे बड़ी company है",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, अल्फ़ाबेट!"
+ },
+ "title": "Delimitation क्या है?",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "सीटों की नई सीमा",
+   "sub": "Lok Sabha, Assembly seats की boundary फिर तय",
+   "color": "blue",
+   "spoken": "डीलिमिटेशन मतलब, चुनावी सीटों की सीमाएँ फिर से तय करना!"
+  },
+  {
+   "head": "आबादी के हिसाब से",
+   "sub": "Census data से हर seat की आबादी लगभग बराबर",
+   "color": "green",
+   "spoken": "जनगणना के आंकड़ों से, हर सीट की आबादी लगभग बराबर रखी जाती है!"
+  },
+  {
+   "head": "Delimitation Commission",
+   "sub": "चीफ़: Retired SC judge, साथ में CEC",
+   "color": "orange",
+   "spoken": "ये काम एक स्वतंत्र कमीशन करता है, जिसके चीफ़ सुप्रीम कोर्ट के रिटायर्ड जज होते हैं!"
+  },
+  {
+   "head": "आदेश = क़ानून",
+   "sub": "Gazette में छपते ही क़ानून की ताक़त",
+   "color": "pink",
+   "spoken": "इसके आदेश को क़ानून की ताक़त मिलती है, और आमतौर पर कोर्ट में चुनौती नहीं दी जा सकती!"
+  }
+ ],
+ "why": {
+  "title": "Key Points",
+  "points": [
+   "Seats freeze: 42वाँ और 84वाँ संविधान संशोधन",
+   "ताज़ा उदाहरण: नया Commission बना, Justice S.C. Sharma चीफ़"
+  ],
+  "spoken": "सीटें फ़्रीज़ थीं! अब जस्टिस सतीश चंद्र शर्मा की अगुवाई में, नया कमीशन बना है!"
+ },
+ "quiz": {
+  "q": "भारत के पहले Chief Election Commissioner कौन थे?",
+  "options": [
+   "Sukumar Sen",
+   "T.N. Seshan",
+   "K.V.K. Sundaram",
+   "S.P. Sen Verma"
+  ],
+  "answer": 0,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "रोज़ एक topic, आसान भाषा में",
+  "spoken": "सेव करो, और उस दोस्त को भेजो जिसे ये समझना चाहिए!"
+ },
+ "end": {
+  "spoken": "तो ये था आज का टॉपिक! शाम साढ़े सात बजे आएंगी आज की बड़ी ख़बरें, और इस सवाल का जवाब! मिलते हैं!",
+  "line": "शाम 7:30 बजे मिलते हैं!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  आज 7:30 PM",
+   "topic": "आज की बड़ी ख़बरें + इस सवाल का जवाब"
+  }
+ }
+}

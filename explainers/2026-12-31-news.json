@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2026-12-31-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "31 DEC 2026",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "series": "QUICK NEWS  |  31 DEC",
+ "hook": {
+  "word": "7 PM",
+  "full": "7 PM के बाद Recovery Call नहीं!",
+  "spoken": "कल से, शाम सात बजे के बाद, लोन रिकवरी कॉल नहीं!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "भारत के पहले Chief Election Commissioner कौन थे?",
+  "answer": "A)  Sukumar Sen",
+  "note": "उन्होंने देश का पहला आम चुनाव कराया",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन ए, सुकुमार सेन!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "Recovery Call: 8 से 7",
+   "sub": "1 Jan से RBI: call सिर्फ़ 8 AM-7 PM",
+   "color": "orange",
+   "spoken": "कल से लोन रिकवरी एजेंट, सिर्फ़ सुबह आठ से शाम सात बजे तक ही कॉल कर पाएंगे!"
+  },
+  {
+   "head": "Online Shopping नियम",
+   "sub": "1 Jan से sponsored listing पर साफ़ label",
+   "color": "blue",
+   "spoken": "ऑनलाइन शॉपिंग साइट्स को, स्पॉन्सर्ड प्रोडक्ट्स पर साफ़ लेबल लगाना होगा!"
+  },
+  {
+   "head": "IAF ने 195 बचाए",
+   "sub": "Kashmir, Ladakh में avalanche rescue",
+   "color": "green",
+   "spoken": "बर्फ़ और एवलांच के बीच, वायुसेना ने कश्मीर और लद्दाख से, एक सौ पचानवे लोगों को निकाला!"
+  },
+  {
+   "head": "Ukraine: 48 घंटे शांति",
+   "sub": "New Year truce, 1,400 कैदियों का swap",
+   "color": "pink",
+   "spoken": "रूस और यूक्रेन में अड़तालीस घंटे का न्यू ईयर ट्रूस, और चौदह सौ कैदियों की अदला-बदली!"
+  },
+  {
+   "head": "US Fed: और महँगा loan?",
+   "sub": "लगभग सभी officials: आगे और rate hike",
+   "color": "blue",
+   "spoken": "अमेरिकी फ़ेड के मिनट्स बताते हैं, आगे ब्याज दरें और बढ़ सकती हैं!"
+  }
+ ],
+ "quiz": {
+  "q": "बिना अगली तारीख़ के सदन स्थगित करना क्या कहलाता है?",
+  "options": [
+   "Prorogation",
+   "Sine Die",
+   "Dissolution",
+   "Quorum"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे आएगा नया टॉपिक, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "नया topic + आज के सवाल का जवाब"
+  }
+ }
+}
