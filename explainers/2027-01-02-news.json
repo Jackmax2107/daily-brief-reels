@@ -1,0 +1,80 @@
+{
+ "output": "/home/claude/daily-brief-reels/reels/2027-01-02-news.mp4",
+ "handle": "@thedailybrief.ayush",
+ "date_label": "2 JAN 2027",
+ "gemini_model": "gemini-3.8-flash-tts",
+ "series": "QUICK NEWS  |  2 JAN",
+ "hook": {
+  "word": "24%",
+  "full": "दिसंबर में GST 24% उछला!",
+  "spoken": "दिसंबर में जी एस टी कलेक्शन, सीधे चौबीस परसेंट ऊपर!"
+ },
+ "intro": {
+  "spoken": "नमस्ते! आप देख रहे हैं, द डेली ब्रीफ़!",
+  "line": "आज की बड़ी ख़बरें"
+ },
+ "prev_answer": {
+  "q": "India ने पहला nuclear test किस साल किया?",
+  "answer": "B)  1974",
+  "note": "Pokhran, Rajasthan में, नाम Smiling Buddha",
+  "spoken": "पहले, पिछले सवाल का जवाब! सही जवाब है, ऑप्शन बी, उन्नीस सौ चौहत्तर!"
+ },
+ "title": "आज की बड़ी ख़बरें",
+ "title_spoken": "",
+ "steps": [
+  {
+   "head": "GST 2.16 लाख करोड़",
+   "sub": "Dec 2026 में 24% बढ़ा, net 1.75 लाख करोड़",
+   "color": "orange",
+   "spoken": "दिसंबर में जी एस टी कलेक्शन, दो दशमलव एक छह लाख करोड़ रुपये तक पहुँच गया!"
+  },
+  {
+   "head": "LPG के दाम नहीं बढ़े",
+   "sub": "Delhi: घरेलू Rs 942, commercial Rs 2,840",
+   "color": "blue",
+   "spoken": "राहत की ख़बर! एक जनवरी को एल पी जी सिलेंडर के दाम नहीं बढ़े!"
+  },
+  {
+   "head": "71,000 सरकारी नौकरियाँ",
+   "sub": "21वाँ Rozgar Mela, 250+ जगहों पर",
+   "color": "green",
+   "spoken": "आज इक्कीसवें रोज़गार मेले में, इकहत्तर हज़ार युवाओं को सरकारी नौकरी के अपॉइंटमेंट लेटर्स!"
+  },
+  {
+   "head": "Gurez में Avalanche",
+   "sub": "Bandipora में 72 की मौत, rescue जारी",
+   "color": "pink",
+   "spoken": "कश्मीर के गुरेज़ और तुलैल में हिमस्खलन से, बहत्तर लोगों की जान गई, रेस्क्यू जारी है।"
+  },
+  {
+   "head": "Iran पर नए हमले",
+   "sub": "US-Israel के strikes, Iran ने भी missiles दागीं",
+   "color": "blue",
+   "spoken": "अमेरिका और इज़राइल ने ईरान पर फिर हमले किए, और ईरान ने भी मिसाइलें दागीं!"
+  }
+ ],
+ "quiz": {
+  "q": "US का Section 232 किस कानून का हिस्सा है?",
+  "options": [
+   "Trade Act 1974",
+   "Trade Expansion Act 1962",
+   "Tariff Act 1930",
+   "IEEPA 1977"
+  ],
+  "answer": 1,
+  "spoken": "अब आपकी बारी! सही जवाब कमेंट में बताइए!"
+ },
+ "outro": {
+  "line": "बाकी 2 ख़बरें caption में",
+  "spoken": "बाकी दो ख़बरें कैप्शन में! ये रील उस दोस्त को भेजो, जो रोज़ न्यूज़ मिस करता है!"
+ },
+ "end": {
+  "spoken": "तो ये थीं आज की ख़बरें! कल दोपहर एक बजे, पूरे हफ़्ते का रीकैप, और आज के सवाल का जवाब! मिलते हैं, नमस्ते!",
+  "line": "मिलते हैं कल!",
+  "sub": "रोज़ 1 PM और 7:30 PM",
+  "next": {
+   "label": "अगली reel  •  कल 1 PM",
+   "topic": "Weekly Recap + आज के सवाल का जवाब"
+  }
+ }
+}
